@@ -47,6 +47,8 @@ function noteBody(d: any, channel: string) {
     `Name: ${d.name}`,
     `Email: ${d.email}`,
     d.phone ? `Phone: ${d.phone}` : null,
+    d.breeding ? `Breeding status: ${d.breeding}` : null,
+    (d.ref || d.affiliate) ? `Referred by (affiliate ref): ${d.ref || d.affiliate}` : null,
     `Channel: ${channel}`,
     `Opted in: ${new Date().toISOString()}`,
   ].filter(Boolean) as string[];
