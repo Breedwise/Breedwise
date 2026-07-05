@@ -119,6 +119,17 @@ Deno.serve(async (req) => {
   if (!name || !emailOk(email)) return j({ error: "name and a valid email are required" }, 400);
   d = { ...d, name, email, phone };
 
+  // Affiliate attribution — a lead who arrives through ?ref=CODE is tied to that
+  // partner. First-touch: we never overwrite an existing referrer downstream.
+  const refCode = String(d.ref || d.affiliate || "").trim();
+  let affiliateId: string | null = null;
+  if (refCode) {
+    try {
+      const a = await supabase.from("affiliates").select("id").ilike("ref_code", refCode).limit(1).maybeSingle();
+      affiliateId = a.data?.id != null ? String(a.data.id) : null;
+    } catch (_) { /* affiliates schema not applied yet — non-fatal */ }
+  }
+
   const channel = channelFromUtm(d.utm);
   const result: any = { ok: true, action: null, os: false, close: false, cc360: false, offer: OFFER };
 
@@ -140,11 +151,11 @@ Deno.serve(async (req) => {
     // Identity resolution: match on email OR any external id we just learned.
     let existing: any = null;
     if (email) {
-      const r = await supabase.from("leads").select("lead_id,status,marketing_qualified,current_owner_id,cc360_id,close_id").eq("email", email).limit(1).maybeSingle();
+      const r = await supabase.from("leads").select("lead_id,status,marketing_qualified,current_owner_id,cc360_id,close_id,affiliate_id").eq("email", email).limit(1).maybeSingle();
       existing = r.data ?? null;
     }
     if (!existing && cc360Id) {
-      const r = await supabase.from("leads").select("lead_id,status,marketing_qualified,current_owner_id,cc360_id,close_id").eq("cc360_id", cc360Id).limit(1).maybeSingle();
+      const r = await supabase.from("leads").select("lead_id,status,marketing_qualified,current_owner_id,cc360_id,close_id,affiliate_id").eq("cc360_id", cc360Id).limit(1).maybeSingle();
       existing = r.data ?? null;
     }
 
@@ -156,6 +167,7 @@ Deno.serve(async (req) => {
       if (phone) patch.phone = phone;
       if (cc360Id && !existing.cc360_id) patch.cc360_id = cc360Id;
       if (closeId && !existing.close_id) patch.close_id = closeId;
+      if (affiliateId && !existing.affiliate_id) patch.affiliate_id = affiliateId; // first-touch attribution
       // Only advance a cold lead to "engaged" — never downgrade someone already in the pipeline.
       if (!existing.status || existing.status === "new") patch.status = "engaged";
       await supabase.from("leads").update(patch).eq("lead_id", existing.lead_id);
@@ -167,7 +179,7 @@ Deno.serve(async (req) => {
         name, email, phone: phone || null,
         channel, first_source_system: "CC360",
         marketing_qualified: true, sales_qualified: false, status: "new",
-        cc360_id: cc360Id, close_id: closeId,
+        cc360_id: cc360Id, close_id: closeId, affiliate_id: affiliateId,
       }).select("lead_id").single();
       leadId = ins.data?.lead_id ?? null;
       result.action = "inserted";
