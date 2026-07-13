@@ -82,14 +82,61 @@ async function addCloseNote(leadId: string, body: string) {
   }).catch(() => {});
 }
 
+// ---- Close pipeline: put the opt-in ON the pipeline board (an Opportunity), not just a bare contact ----
+// A Close *lead* doesn't show on the pipeline; only an Opportunity does. We open one at the pipeline's
+// entry stage, in a single primary pipeline, idempotently (never a duplicate per lead).
+let _ctx: { statuses: any[]; pipelineId: string | null } | null = null;
+async function closeCtx() {
+  if (_ctx) return _ctx;
+  let statuses: any[] = [];
+  try {
+    const r = await fetch("https://api.close.com/api/v1/status/opportunity/", { headers: { Authorization: closeAuth } });
+    statuses = r.ok ? ((await r.json()).data || []) : [];
+  } catch (_) { statuses = []; }
+  const byPipe: Record<string, any[]> = {};
+  statuses.forEach((s) => { (byPipe[s.pipeline_id] = byPipe[s.pipeline_id] || []).push(s); });
+  const envPipe = Deno.env.get("CLOSE_PIPELINE_ID") || "";
+  let primary: string | null = envPipe && byPipe[envPipe] ? envPipe : null;
+  if (!primary) { let bestN = -1; for (const pid in byPipe) { const n = byPipe[pid].filter((s) => (s.type || "active") === "active").length; if (n > bestN) { bestN = n; primary = pid; } } }
+  _ctx = { statuses: primary ? statuses.filter((s) => s.pipeline_id === primary) : statuses, pipelineId: primary };
+  return _ctx;
+}
+function entryStatusId(statuses: any[]): string | null {
+  const active = statuses.filter((s) => (s.type || "active") === "active");
+  if (!active.length) return null;
+  const kw = active.find((s) => ["new", "lead", "inbound", "opt", "webinar"].some((k) => String(s.label || "").toLowerCase().includes(k)));
+  return (kw || active[0]).id;
+}
+async function ensureCloseOpportunity(closeId: string, source: string): Promise<string> {
+  if (!CLOSE || !closeId) return "skipped";
+  try {
+    const ctx = await closeCtx();
+    const statusId = entryStatusId(ctx.statuses);
+    if (!statusId) return "no-status";
+    const ex = await fetch(`https://api.close.com/api/v1/opportunity/?lead_id=${encodeURIComponent(closeId)}&_limit=1`, { headers: { Authorization: closeAuth } });
+    if (ex.ok && (await ex.json()).data?.[0]?.id) return "exists";   // idempotent — one opp per lead
+    const cr = await fetch("https://api.close.com/api/v1/opportunity/", {
+      method: "POST", headers: { Authorization: closeAuth, "Content-Type": "application/json" },
+      body: JSON.stringify({ lead_id: closeId, status_id: statusId, confidence: 20, note: `Masterclass opt-in · Source: ${source}` }),
+    });
+    return cr.ok ? "created" : "create-failed-" + cr.status;
+  } catch (_) { return "error"; }
+}
+
 // ---- CC360 / GoHighLevel — UPSERT so existing files get tagged, not duplicated ----
 async function upsertCC360(d: any, channel: string): Promise<{ ok: boolean; id?: string; status?: number; reason?: string }> {
   if (!GT || !LOC) return { ok: false, reason: "no token" };
   const [first, ...rest] = (d.name || "").split(" ");
-  const tags = [
-    "masterclass-optin", "revenue-accelerator", "lead-magnet",
-    channel === "IG_paid" ? "ig-paid" : channel === "IG_inbound" ? "ig-inbound" : "channel-other",
-  ];
+  // Funnel-aware tagging. The Case Study funnel drives its own CC360 workflow, so
+  // it must apply THAT workflow's exact "Contact Tag" trigger tags. Every other
+  // opt-in keeps the original masterclass tags so its nurture still fires.
+  const isCaseStudy = /case[\s-]?study/i.test(`${d.source || ""} ${d.page || ""}`);
+  const tags = isCaseStudy
+    ? ["case study - opted in", ...(channel === "IG_paid" ? ["case study - fb ad lead"] : [])]
+    : [
+        "masterclass-optin", "revenue-accelerator", "lead-magnet",
+        channel === "IG_paid" ? "ig-paid" : channel === "IG_inbound" ? "ig-inbound" : "channel-other",
+      ];
   if (d.utm?.utm_campaign) tags.push("campaign-" + String(d.utm.utm_campaign).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
   try {
     // v2 upsert: merges by email/phone within the location, ADDS tags to existing contacts.
@@ -100,7 +147,7 @@ async function upsertCC360(d: any, channel: string): Promise<{ ok: boolean; id?:
         locationId: LOC,
         firstName: first || d.name, lastName: rest.join(" ") || undefined,
         email: d.email, phone: d.phone || undefined,
-        source: OFFER, tags,
+        source: isCaseStudy ? "Case Study Opt-in" : OFFER, tags,
       }),
     });
     if (r.ok) { const cd = await r.json(); return { ok: true, id: cd?.contact?.id ?? cd?.id, status: r.status }; }
@@ -197,6 +244,9 @@ Deno.serve(async (req) => {
 
   // Close note last, now that we know the story (best-effort).
   try { if (closeId) await addCloseNote(closeId, noteBody(d, channel)); } catch (_) { /* non-fatal */ }
+
+  // Put the opt-in ON the Close pipeline (Opportunity), so it shows on the board — not just as a contact.
+  try { if (closeId) result.close_opp = await ensureCloseOpportunity(closeId, refCode ? `Affiliate: ${refCode}` : "Masterclass opt-in"); } catch (_) { /* non-fatal */ }
 
   return j(result);
 });
