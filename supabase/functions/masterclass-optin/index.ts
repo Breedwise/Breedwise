@@ -21,6 +21,16 @@ const CLOSE = Deno.env.get("CLOSE_API_KEY") ?? "";
 const closeAuth = "Basic " + btoa(CLOSE + ":");
 const GT = Deno.env.get("CC360_TOKEN") ?? "";
 const LOC = Deno.env.get("CC360_LOCATION") ?? "";
+const SLACK = Deno.env.get("SLACK_WEBHOOK") ?? "";
+
+// Instant Slack alert (reuses the same webhook slack-notify uses). Returns true if it posted.
+async function slackPing(text: string): Promise<boolean> {
+  if (!SLACK) return false;
+  try {
+    const r = await fetch(SLACK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    return r.ok;
+  } catch (_) { return false; }
+}
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -138,18 +148,27 @@ async function upsertCC360(d: any, channel: string): Promise<{ ok: boolean; id?:
         channel === "IG_paid" ? "ig-paid" : channel === "IG_inbound" ? "ig-inbound" : "channel-other",
       ];
   if (d.utm?.utm_campaign) tags.push("campaign-" + String(d.utm.utm_campaign).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
+  // v2 upsert: merges by email/phone within the location, ADDS tags to existing contacts.
+  const base: any = {
+    locationId: LOC,
+    firstName: first || d.name, lastName: rest.join(" ") || undefined,
+    email: d.email, phone: d.phone || undefined,
+    source: isCaseStudy ? "Case Study Opt-in" : OFFER, tags,
+  };
+  // Carry the breeding stage into a CC360 custom field (key: breeding_stage) so it shows on the
+  // contact + in the Internal Notification. Best-effort: if that field doesn't exist, retry WITHOUT
+  // it so the contact + tags (the workflow trigger) always land.
+  const withField = d.breeding
+    ? { ...base, customFields: [{ key: "breeding_stage", field_value: String(d.breeding) }] }
+    : base;
+  const doUpsert = (body: any) => fetch("https://services.leadconnectorhq.com/contacts/upsert", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + GT, Version: "2021-07-28", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
   try {
-    // v2 upsert: merges by email/phone within the location, ADDS tags to existing contacts.
-    const r = await fetch("https://services.leadconnectorhq.com/contacts/upsert", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + GT, Version: "2021-07-28", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        locationId: LOC,
-        firstName: first || d.name, lastName: rest.join(" ") || undefined,
-        email: d.email, phone: d.phone || undefined,
-        source: isCaseStudy ? "Case Study Opt-in" : OFFER, tags,
-      }),
-    });
+    let r = await doUpsert(withField);
+    if (!r.ok && withField !== base) r = await doUpsert(base);   // custom field missing → fall back so tags still apply
     if (r.ok) { const cd = await r.json(); return { ok: true, id: cd?.contact?.id ?? cd?.id, status: r.status }; }
     return { ok: false, status: r.status };
   } catch (e) { return { ok: false, reason: String(e) }; }
@@ -180,6 +199,7 @@ Deno.serve(async (req) => {
   }
 
   const channel = channelFromUtm(d.utm);
+  const isCaseStudy = /case[\s-]?study/i.test(`${d.source || ""} ${d.page || ""}`);
   const result: any = { ok: true, action: null, os: false, close: false, cc360: false, offer: OFFER };
 
   // 2) CC360 / GHL — upsert first so we can carry cc360_id onto the Sales OS row (keeps identity in sync).
@@ -247,6 +267,27 @@ Deno.serve(async (req) => {
 
   // Put the opt-in ON the Close pipeline (Opportunity), so it shows on the board — not just as a contact.
   try { if (closeId) result.close_opp = await ensureCloseOpportunity(closeId, refCode ? `Affiliate: ${refCode}` : "Masterclass opt-in"); } catch (_) { /* non-fatal */ }
+
+  // Instant Slack alert for Case Study opt-ins — full detail, fires the moment they submit
+  // (independent of the CC360 workflow). Mark the OS row notified so the slack-notify cron
+  // doesn't double-post the same lead.
+  if (isCaseStudy && SLACK) {
+    const chLabel = channel === "IG_paid" ? "Paid / FB ad" : channel === "IG_inbound" ? "Organic / IG" : "Other";
+    const msg = [
+      "🎯 *New Case Study opt-in*",
+      `*Name:* ${name}`,
+      `*Email:* ${email}`,
+      `*Phone:* ${phone || "—"}`,
+      d.breeding ? `*Breeding:* ${d.breeding}` : null,
+      `*Source:* ${chLabel}`,
+      refCode ? `*Affiliate ref:* ${refCode}` : null,
+      d.page ? `*Page:* ${d.page}` : null,
+    ].filter(Boolean).join("\n");
+    result.slack = await slackPing(msg);
+    if (result.slack && result.lead_id) {
+      try { await supabase.from("leads").update({ slack_notified: true }).eq("lead_id", result.lead_id); } catch (_) { /* non-fatal */ }
+    }
+  }
 
   return j(result);
 });
