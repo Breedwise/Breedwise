@@ -5,7 +5,9 @@
 //  Field-flexible: maps whatever the workflow sends (contact + appointment merge fields).
 // ────────────────────────────────────────────────────────────────────
 const SLACK = Deno.env.get("SLACK_WEBHOOK") ?? "";
-const SHARED = Deno.env.get("WEBHOOK_SECRET") ?? "";
+// Dedicated gate for this webhook so it doesn't depend on the shared WEBHOOK_SECRET
+// (which can't be read back out of Supabase). Falls back to WEBHOOK_SECRET if unset.
+const SHARED = Deno.env.get("BOOKING_NOTIFY_SECRET") ?? Deno.env.get("WEBHOOK_SECRET") ?? "";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
