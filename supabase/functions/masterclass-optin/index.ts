@@ -50,9 +50,9 @@ function channelFromUtm(utm: any): string {
   return "other";
 }
 
-function noteBody(d: any, channel: string) {
+function noteBody(d: any, channel: string, label: string) {
   const lines = [
-    `🎓 MASTERCLASS OPT-IN · ${OFFER}`,
+    `📥 ${label.toUpperCase()}`,
     ``,
     `Name: ${d.name}`,
     `Email: ${d.email}`,
@@ -127,7 +127,7 @@ async function ensureCloseOpportunity(closeId: string, source: string): Promise<
     if (ex.ok && (await ex.json()).data?.[0]?.id) return "exists";   // idempotent — one opp per lead
     const cr = await fetch("https://api.close.com/api/v1/opportunity/", {
       method: "POST", headers: { Authorization: closeAuth, "Content-Type": "application/json" },
-      body: JSON.stringify({ lead_id: closeId, status_id: statusId, confidence: 20, note: `Masterclass opt-in · Source: ${source}` }),
+      body: JSON.stringify({ lead_id: closeId, status_id: statusId, confidence: 20, note: source }),
     });
     return cr.ok ? "created" : "create-failed-" + cr.status;
   } catch (_) { return "error"; }
@@ -187,6 +187,12 @@ Deno.serve(async (req) => {
   if (!name || !emailOk(email)) return j({ error: "name and a valid email are required" }, 400);
   d = { ...d, name, email, phone };
 
+  // Run the full fan-out as a tracked background task. The opt-in page navigates to /watch
+  // right after submit (and aborts its request), which previously CANCELLED this function
+  // mid-flight — CC360 (step 1) landed, but the later Close + Slack steps were killed.
+  // EdgeRuntime.waitUntil keeps the isolate alive until every step finishes, disconnect or not.
+  const work = (async () => {
+
   // Affiliate attribution — a lead who arrives through ?ref=CODE is tied to that
   // partner. First-touch: we never overwrite an existing referrer downstream.
   const refCode = String(d.ref || d.affiliate || "").trim();
@@ -200,7 +206,11 @@ Deno.serve(async (req) => {
 
   const channel = channelFromUtm(d.utm);
   const isCaseStudy = /case[\s-]?study/i.test(`${d.source || ""} ${d.page || ""}`);
-  const result: any = { ok: true, action: null, os: false, close: false, cc360: false, offer: OFFER };
+  // Funnel-aware naming so a Free Case Study opt-in is never labeled "Masterclass".
+  // Prefer the source the form declares (e.g. "Case Study Opt-in"); else fall back by funnel.
+  const funnelLabel = String(d.source || "").trim() || (isCaseStudy ? "Free Case Study Opt-in" : "Masterclass Opt-in");
+  const offerLabel = isCaseStudy ? "Free Case Study" : OFFER;
+  const result: any = { ok: true, action: null, os: false, close: false, cc360: false, offer: offerLabel };
 
   // 2) CC360 / GHL — upsert first so we can carry cc360_id onto the Sales OS row (keeps identity in sync).
   let cc360Id: string | null = null;
@@ -257,16 +267,16 @@ Deno.serve(async (req) => {
     if (leadId) {
       result.os = true; result.lead_id = leadId;
       // Opt-in note (best-effort — a schema/constraint mismatch must not fail capture).
-      try { await supabase.from("lead_notes").insert({ lead_id: leadId, kind: "note", body: noteBody(d, channel), ts: new Date().toISOString() }); }
+      try { await supabase.from("lead_notes").insert({ lead_id: leadId, kind: "note", body: noteBody(d, channel, funnelLabel), ts: new Date().toISOString() }); }
       catch (_) { /* non-fatal */ }
     }
   } catch (e) { result.os_error = String((e as any)?.message ?? e); }
 
   // Close note last, now that we know the story (best-effort).
-  try { if (closeId) await addCloseNote(closeId, noteBody(d, channel)); } catch (_) { /* non-fatal */ }
+  try { if (closeId) await addCloseNote(closeId, noteBody(d, channel, funnelLabel)); } catch (_) { /* non-fatal */ }
 
   // Put the opt-in ON the Close pipeline (Opportunity), so it shows on the board — not just as a contact.
-  try { if (closeId) result.close_opp = await ensureCloseOpportunity(closeId, refCode ? `Affiliate: ${refCode}` : "Masterclass opt-in"); } catch (_) { /* non-fatal */ }
+  try { if (closeId) result.close_opp = await ensureCloseOpportunity(closeId, refCode ? `${funnelLabel} · Affiliate: ${refCode}` : funnelLabel); } catch (_) { /* non-fatal */ }
 
   // Instant Slack alert for Case Study opt-ins — full detail, fires the moment they submit
   // (independent of the CC360 workflow). Mark the OS row notified so the slack-notify cron
@@ -289,5 +299,11 @@ Deno.serve(async (req) => {
     }
   }
 
-  return j(result);
+  return result;
+  })();
+
+  // Keep the function alive until the fan-out completes even if the browser has already
+  // redirected away. Falls back to a plain await on runtimes without waitUntil.
+  try { (globalThis as any).EdgeRuntime?.waitUntil?.(work); } catch (_) { /* older runtime */ }
+  return j(await work);
 });
