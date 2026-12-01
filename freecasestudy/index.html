@@ -7,8 +7,12 @@
 <meta name="description" content="7-minute case study for serious dog breeders: how an ethical breeder turned 2 puppies he couldn't sell into $56,500 in 90 days, without changing his dogs. Watch now, then apply for your 12-month six-figure map.">
 <!-- Meta Pixel -->
 <script>
+// Skip dev/test hosts so local copies never pollute the live Meta dataset.
+(function(){var h=location.hostname;
+if(/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[?::1\]?)$/i.test(h)||/\.local$/i.test(h)||location.protocol==='file:'){return;}
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','1337266034525554');fbq('track','PageView');
+})();
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1337266034525554&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel -->
@@ -373,6 +377,21 @@ fbq('init','1337266034525554');fbq('track','PageView');
     ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>{ if(qs.get(k)) utm[k]=qs.get(k); });
     if (ref && !qs.get('ref')) { const u=new URL(location.href); u.searchParams.set('ref',ref); history.replaceState(null,'',u); }
 
+    // ── Facebook match keys: _fbp (browser id) + _fbc (click id). Let GoHighLevel's Conversions API
+    //    match a later booking to the ad click. _fbc only exists with ?fbclid; synthesize it if the
+    //    cookie isn't set yet. fbclid first-touch persisted so it survives the opt-in. ──
+    const cookie = n => { const m = document.cookie.match('(^|;)\\s*' + n + '\\s*=\\s*([^;]+)'); return m ? m[2] : ''; };
+    const fbclid = (qs.get('fbclid') || '').trim();
+    try { if (fbclid && !localStorage.getItem('bw_fbclid')) localStorage.setItem('bw_fbclid', fbclid); } catch(_) {}
+    const fbclidStored = (() => { try { return (localStorage.getItem('bw_fbclid') || '').trim(); } catch(_) { return ''; } })();
+    const fbIds = () => {
+      const fbp = cookie('_fbp');
+      let fbc = cookie('_fbc');
+      const id = fbclid || fbclidStored;
+      if (!fbc && id) fbc = 'fb.1.' + Date.now() + '.' + id;
+      return { fbp, fbc, fbclid: id };
+    };
+
     const emailRe = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     const val = id => (($('#'+id)||{}).value||'').trim();
 
@@ -404,7 +423,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
       // cancelled the edge function mid-fan-out, so CC360 landed but Close + Slack were killed.
       try {
         fetch(OPTIN_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
-          body: JSON.stringify({ name, email, phone, breeding, ref, source:'Case Study Opt-in', page: location.href, utm }) });
+          body: JSON.stringify({ name, email, phone, breeding, ref, source:'Case Study Opt-in', page: location.href, utm, ...fbIds() }) });
       } catch(_) { /* non-fatal: never trap a real lead */ }
       if (window.fbq) { fbq('track','Lead'); fbq('trackCustom','CaseStudyOptin'); }
 
