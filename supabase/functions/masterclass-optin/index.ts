@@ -58,8 +58,12 @@ function noteBody(d: any, channel: string, label: string) {
     `Email: ${d.email}`,
     d.phone ? `Phone: ${d.phone}` : null,
     d.breeding ? `Breeding status: ${d.breeding}` : null,
+    d.instagram ? `Instagram: @${String(d.instagram).replace(/^@/, "")}` : null,
+    d.readiness_score != null ? `Readiness: ${d.readiness_score}/100${d.readiness_band ? ` (${d.readiness_band})` : ""}${d.readiness_pillars ? ` · Protect ${d.readiness_pillars.protect ?? "?"} / Attract ${d.readiness_pillars.attract ?? "?"} / Profit ${d.readiness_pillars.profit ?? "?"}` : ""}` : null,
+    d.lead_score != null ? `Lead score: ${d.lead_score}/100${d.lead_band ? ` (${d.lead_band})` : ""}` : null,
     (d.ref || d.affiliate) ? `Referred by (affiliate ref): ${d.ref || d.affiliate}` : null,
     `Channel: ${channel}`,
+    (d.fbc || d.fbclid) ? `Ad click id: captured (matchable to a booking)` : null,
     `Opted in: ${new Date().toISOString()}`,
   ].filter(Boolean) as string[];
   if (d.utm && Object.keys(d.utm).length) lines.push(`UTM: ${JSON.stringify(d.utm)}`);
@@ -141,36 +145,73 @@ async function upsertCC360(d: any, channel: string): Promise<{ ok: boolean; id?:
   // it must apply THAT workflow's exact "Contact Tag" trigger tags. Every other
   // opt-in keeps the original masterclass tags so its nurture still fires.
   const isCaseStudy = /case[\s-]?study/i.test(`${d.source || ""} ${d.page || ""}`);
+  const isReadiness = /readiness scorecard/i.test(`${d.source || ""} ${d.page || ""}`);
+  const isLitter = /litter[\s-]?blueprint|profitable litter/i.test(`${d.source || ""} ${d.page || ""}`);
+  const isPuppyContent = /puppy[\s-]?content/i.test(`${d.source || ""} ${d.page || ""}`);
+  const chTag = channel === "IG_paid" ? "ig-paid" : channel === "IG_inbound" ? "ig-inbound" : "channel-other";
   const tags = isCaseStudy
     ? ["case study - opted in", ...(channel === "IG_paid" ? ["case study - fb ad lead"] : [])]
-    : [
-        "masterclass-optin", "revenue-accelerator", "lead-magnet",
-        channel === "IG_paid" ? "ig-paid" : channel === "IG_inbound" ? "ig-inbound" : "channel-other",
-      ];
+    : isPuppyContent
+    ? ["puppy-content-playbook", "lead-magnet", chTag]
+    : isLitter
+    ? ["profitable-litter-blueprint", "webinar-registrant", "lead-magnet", chTag]
+    : ["masterclass-optin", "revenue-accelerator", "lead-magnet", chTag];
+  // Readiness Scorecard completion (they're already a registrant): add a distinct signal + band so
+  // Regina's qualifying call has the score, without disturbing the registrant's existing tags.
+  if (isReadiness) {
+    tags.push("readiness-scorecard-completed");
+    if (d.readiness_band) tags.push("readiness-" + String(d.readiness_band).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30));
+  }
+  // Replay opt-in (they watched/are watching the recording, not the live event) — distinct signal so
+  // the automation sends them straight to "watch -> book" instead of live-event reminders.
+  if (/replay/i.test(`${d.source || ""} ${d.page || ""}`)) tags.push("replay-registrant");
+  // Lead-scoring opt-in: carry the fit band so the team can prioritize (lead-hot / lead-warm / lead-cold).
+  if (d.lead_band) tags.push("lead-" + String(d.lead_band).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 20));
   if (d.utm?.utm_campaign) tags.push("campaign-" + String(d.utm.utm_campaign).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
   // v2 upsert: merges by email/phone within the location, ADDS tags to existing contacts.
   const base: any = {
     locationId: LOC,
     firstName: first || d.name, lastName: rest.join(" ") || undefined,
     email: d.email, phone: d.phone || undefined,
-    source: isCaseStudy ? "Case Study Opt-in" : OFFER, tags,
+    source: isCaseStudy ? "Case Study Opt-in" : isReadiness ? "Profitable Litter Readiness Scorecard" : isPuppyContent ? "Puppy Content Playbook" : isLitter ? "Profitable Litter Blueprint" : OFFER, tags,
   };
-  // Carry the breeding stage into a CC360 custom field (key: breeding_stage) so it shows on the
-  // contact + in the Internal Notification. Best-effort: if that field doesn't exist, retry WITHOUT
-  // it so the contact + tags (the workflow trigger) always land.
-  const withField = d.breeding
-    ? { ...base, customFields: [{ key: "breeding_stage", field_value: String(d.breeding) }] }
-    : base;
+  // Carry the breeding stage (key: breeding_stage) and Instagram handle (key: instagram) into
+  // CC360 custom fields so they show on the contact + Internal Notification. Best-effort: if a
+  // field key doesn't exist, step DOWN a tier (drop Instagram, then drop all custom fields) and
+  // retry so the contact + tags (the workflow trigger) always land.
+  const cf: any[] = [];
+  if (d.breeding) cf.push({ key: "breeding_stage", field_value: String(d.breeding) });
+  if (d.instagram) cf.push({ key: "instagram", field_value: String(d.instagram).replace(/^@/, "") });
+  if (d.lead_score != null) cf.push({ key: "lead_score", field_value: String(d.lead_score) });
+  if (d.readiness_score != null) cf.push({ key: "readiness_score", field_value: String(d.readiness_score) });
+  // Ad-attribution custom fields. Meta's Conversions API (fired by GHL on the later booking) needs
+  // the click id (fbc) + browser id (fbp) to match a booking back to the ad; the UTMs let the team
+  // tell paid leads from organic in GHL. These keys must exist as CC360 custom fields — if any is
+  // missing the upsert retries on a lower tier (see below) so lead capture never fails.
+  const attr: any[] = [];
+  if (d.fbp) attr.push({ key: "fbp", field_value: String(d.fbp) });
+  if (d.fbc) attr.push({ key: "fbc", field_value: String(d.fbc) });
+  if (d.fbclid) attr.push({ key: "fbclid", field_value: String(d.fbclid) });
+  const u = d.utm || {};
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach((k) => { if (u[k]) attr.push({ key: k, field_value: String(u[k]) }); });
+  if (d.page) attr.push({ key: "landing_url", field_value: String(d.page) });
+  cf.push(...attr);
+  // Try richest payload first, then step DOWN so the trigger tags (and at least fbc/fbp) still land:
+  //   full (all custom fields) -> attribution-only -> breeding-only -> no custom fields.
+  const tiers: any[] = [base];
+  if (d.breeding) tiers.unshift({ ...base, customFields: [{ key: "breeding_stage", field_value: String(d.breeding) }] });
+  if (attr.length) tiers.unshift({ ...base, customFields: attr });                      // attribution survives even if other field keys are absent
+  if (cf.length > (d.breeding ? 1 : 0)) tiers.unshift({ ...base, customFields: cf });   // full tier first
   const doUpsert = (body: any) => fetch("https://services.leadconnectorhq.com/contacts/upsert", {
     method: "POST",
     headers: { Authorization: "Bearer " + GT, Version: "2021-07-28", "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   try {
-    let r = await doUpsert(withField);
-    if (!r.ok && withField !== base) r = await doUpsert(base);   // custom field missing → fall back so tags still apply
-    if (r.ok) { const cd = await r.json(); return { ok: true, id: cd?.contact?.id ?? cd?.id, status: r.status }; }
-    return { ok: false, status: r.status };
+    let r: any = null;
+    for (const body of tiers) { r = await doUpsert(body); if (r.ok) break; }  // first tier that lands wins
+    if (r && r.ok) { const cd = await r.json(); return { ok: true, id: cd?.contact?.id ?? cd?.id, status: r.status }; }
+    return { ok: false, status: r?.status };
   } catch (e) { return { ok: false, reason: String(e) }; }
 }
 
@@ -206,10 +247,13 @@ Deno.serve(async (req) => {
 
   const channel = channelFromUtm(d.utm);
   const isCaseStudy = /case[\s-]?study/i.test(`${d.source || ""} ${d.page || ""}`);
+  const isLitter = /litter[\s-]?blueprint|profitable litter/i.test(`${d.source || ""} ${d.page || ""}`);
   // Funnel-aware naming so a Free Case Study opt-in is never labeled "Masterclass".
   // Prefer the source the form declares (e.g. "Case Study Opt-in"); else fall back by funnel.
-  const funnelLabel = String(d.source || "").trim() || (isCaseStudy ? "Free Case Study Opt-in" : "Masterclass Opt-in");
-  const offerLabel = isCaseStudy ? "Free Case Study" : OFFER;
+  const isReadiness = /readiness scorecard/i.test(`${d.source || ""} ${d.page || ""}`);
+  const isPuppyContent = /puppy[\s-]?content/i.test(`${d.source || ""} ${d.page || ""}`);
+  const funnelLabel = String(d.source || "").trim() || (isCaseStudy ? "Free Case Study Opt-in" : isLitter ? "Profitable Litter Blueprint Opt-in" : "Masterclass Opt-in");
+  const offerLabel = isCaseStudy ? "Free Case Study" : isReadiness ? "Profitable Litter Readiness Scorecard" : isPuppyContent ? "Puppy Content Playbook" : isLitter ? "Profitable Litter Blueprint" : OFFER;
   const result: any = { ok: true, action: null, os: false, close: false, cc360: false, offer: offerLabel };
 
   // 2) CC360 / GHL — upsert first so we can carry cc360_id onto the Sales OS row (keeps identity in sync).
@@ -289,6 +333,7 @@ Deno.serve(async (req) => {
       `*Email:* ${email}`,
       `*Phone:* ${phone || "—"}`,
       d.breeding ? `*Breeding:* ${d.breeding}` : null,
+      d.instagram ? `*Instagram:* @${String(d.instagram).replace(/^@/, "")}` : null,
       `*Source:* ${chLabel}`,
       refCode ? `*Affiliate ref:* ${refCode}` : null,
       d.page ? `*Page:* ${d.page}` : null,
