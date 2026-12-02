@@ -303,14 +303,26 @@ fbq('init','1337266034525554');fbq('track','PageView');
     //   first_name, email, phone, contact_id,
     //   utm_source, utm_medium, utm_campaign, utm_content, fbclid, fbc, fbp
     const TF_APPLY = 'https://form.typeform.com/to/iumRGKyr';
+    const readCookie = n => { const m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
     function buildApplyUrl(){
       const p = new URLSearchParams(location.search);
+      // Identity comes from the opt-in via same-origin sessionStorage (never the URL,
+      // so it never reaches this page's Meta pixel). URL params are honored as a fallback.
+      let lead = {}; try { lead = JSON.parse(sessionStorage.getItem('bw_lead') || '{}') || {}; } catch(_){}
       const out = new URLSearchParams();
-      const first = (p.get('first_name') || p.get('fname') || p.get('name') || '').trim();
+      const first = (lead.first_name || p.get('first_name') || p.get('fname') || p.get('name') || '').trim();
       if (first) out.set('first_name', first);
-      const cid = p.get('contact_id') || p.get('cid') || p.get('contactId');
+      const email = (lead.email || p.get('email') || '').trim();
+      if (email) out.set('email', email);
+      const phone = (lead.phone || p.get('phone') || '').trim();
+      if (phone) out.set('phone', phone);
+      const cid = lead.contact_id || p.get('contact_id') || p.get('cid') || p.get('contactId');
       if (cid) out.set('contact_id', cid);
-      ['email','phone','utm_source','utm_medium','utm_campaign','utm_content','fbclid','fbc','fbp']
+      // fbc/fbp read live from Meta's own cookies on this domain → strongest CAPI match.
+      const fbc = readCookie('_fbc'), fbp = readCookie('_fbp');
+      if (fbc) out.set('fbc', fbc);
+      if (fbp) out.set('fbp', fbp);
+      ['utm_source','utm_medium','utm_campaign','utm_content','fbclid']
         .forEach(k => { const v = p.get(k); if (v) out.set(k, v); });
       const qs = out.toString();
       return TF_APPLY + (qs ? '?' + qs : '');

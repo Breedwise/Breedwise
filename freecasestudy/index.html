@@ -408,6 +408,12 @@ fbq('init','1337266034525554');fbq('track','PageView');
       } catch(_) { /* non-fatal: never trap a real lead */ }
       if (window.fbq) { fbq('track','Lead'); fbq('trackCustom','CaseStudyOptin'); }
 
+      // Hand this lead's identity to the watch page privately: same-origin sessionStorage,
+      // never the URL — so it never reaches the Meta pixel. The watch page's Apply button
+      // forwards it to the application Typeform as hidden fields (fbc/fbp it reads live from
+      // Meta's cookies; contact_id is matched server-side by email).
+      try { sessionStorage.setItem('bw_lead', JSON.stringify({ first_name:name, email, phone })); } catch(_) {}
+
       setTimeout(toVSL, 250);
     });
   </script>
