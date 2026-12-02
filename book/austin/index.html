@@ -16,12 +16,13 @@
       var p = new URLSearchParams(location.search);
       var data = {
         name:  (p.get('name') || p.get('fname') || p.get('first_name') || '').trim(),
+        last:  (p.get('last_name') || p.get('lname') || '').trim(),
         email: (p.get('email') || '').trim(),
         phone: (p.get('phone') || '').trim()
       };
       if (location.search) { history.replaceState(null, '', location.pathname + location.hash); }
       return data;
-    } catch (e) { return { name:'', email:'', phone:'' }; }
+    } catch (e) { return { name:'', last:'', email:'', phone:'' }; }
   })();
 </script>
 
@@ -139,17 +140,19 @@ fbq('init','1337266034525554');fbq('track','PageView');
   <script>
     // Apply the captured prefill (from __bwPrefill) to the calendar + headline.
     (function(){
-      var d = window.__bwPrefill || { name:'', email:'', phone:'' };
+      var d = window.__bwPrefill || { name:'', last:'', email:'', phone:'' };
       var f = (d.name || '').replace(/[^a-zA-Z' -]/g,'').slice(0,24);
+      var l = (d.last || '').replace(/[^a-zA-Z' -]/g,'').slice(0,24);
       if (f) {
         var h = document.getElementById('headline');
         if (h) h.textContent = f + ", " + h.getAttribute('data-base');
       }
       var ifr = document.getElementById('calFrame');
-      if (ifr && ifr.src && (f || d.email || d.phone)) {
+      if (ifr && ifr.src && (f || l || d.email || d.phone)) {
         try{
           var u = new URL(ifr.src);
           if (f) u.searchParams.set('first_name', f);
+          if (l) u.searchParams.set('last_name', l);
           if (d.email) u.searchParams.set('email', d.email);
           if (d.phone) u.searchParams.set('phone', d.phone);
           ifr.src = u.toString();

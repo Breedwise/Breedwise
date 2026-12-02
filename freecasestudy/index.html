@@ -416,7 +416,10 @@ fbq('init','1337266034525554');fbq('track','PageView');
       //  email server-side instead.)
       try {
         const rc = n => { const m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
-        const lead = { first_name:name, email, phone, fbc:rc('_fbc'), fbp:rc('_fbp'), fbclid:qs.get('fbclid')||'' };
+        const parts = name.trim().split(/\s+/);
+        const first_name = parts.shift() || name;
+        const last_name = parts.join(' ');            // booking form requires it; carry it through
+        const lead = { first_name, last_name, email, phone, fbc:rc('_fbc'), fbp:rc('_fbp'), fbclid:qs.get('fbclid')||'' };
         ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(k => { if (utm[k]) lead[k] = utm[k]; });
         Object.keys(lead).forEach(k => { if (!lead[k]) delete lead[k]; });
         sessionStorage.setItem('bw_lead', JSON.stringify(lead));

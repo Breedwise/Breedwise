@@ -298,7 +298,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
     // Identity comes from the opt-in via same-origin sessionStorage (never a
     // URL, so it never reaches this page's Meta pixel); fbc/fbp also read live
     // from Meta's cookies. Hidden-field keys match the Typeform exactly:
-    //   first_name, email, phone, contact_id,
+    //   first_name, last_name, email, phone, contact_id,
     //   utm_source, utm_medium, utm_campaign, utm_content, fbclid, fbc, fbp
     // (contact_id is matched server-side by email, so it's optional here.)
     const TF_ID = 'iumRGKyr';
@@ -309,6 +309,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
       const h = {};
       const first = (lead.first_name || p.get('first_name') || p.get('fname') || p.get('name') || '').trim();
       if (first) h.first_name = first;
+      const last = (lead.last_name || p.get('last_name') || '').trim();  if (last) h.last_name = last;
       const email = (lead.email || p.get('email') || '').trim();  if (email) h.email = email;
       const phone = (lead.phone || p.get('phone') || '').trim();  if (phone) h.phone = phone;
       const cid = lead.contact_id || p.get('contact_id');         if (cid) h.contact_id = cid;
