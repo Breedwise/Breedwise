@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book Your BreedWise Clarity Call</title>
+<meta name="description" content="Pick a time for your Clarity Call — a focused conversation about your breeding program and the clearest next step forward.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+<!-- ===== PREFILL + URL SCRUB (runs BEFORE the Meta Pixel) =====
+     Capture name/email/phone from the query string, then strip the query with
+     history.replaceState so the pixel's PageView never sees personal data in the URL. -->
+<script>
+  window.__bwPrefill = (function(){
+    try{
+      var p = new URLSearchParams(location.search);
+      var data = {
+        name:  (p.get('name') || p.get('fname') || p.get('first_name') || '').trim(),
+        email: (p.get('email') || '').trim(),
+        phone: (p.get('phone') || '').trim()
+      };
+      if (location.search) { history.replaceState(null, '', location.pathname + location.hash); }
+      return data;
+    } catch (e) { return { name:'', email:'', phone:'' }; }
+  })();
+</script>
+
+<!-- Meta Pixel (same guarded snippet as the other pages; URL is already scrubbed above) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1337266034525554');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1337266034525554&ev=PageView&noscript=1"/></noscript>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#141414; --line:#242424;
+    --gold:#cdae72; --gold2:#e2cb86; --grad:linear-gradient(135deg,#e2cb86,#c3a35c);
+    --ink:#f4f1ea; --sub:#c9c3b8; --muted:#8f8a80;
+    --disp:'Anton',Impact,sans-serif; --body:'Poppins',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{max-width:100%}
+  .wrap{max-width:920px;margin:0 auto;padding-left:20px;padding-right:20px}
+  .disp{font-family:var(--disp);font-weight:400;letter-spacing:.5px;line-height:1.02}
+  .eyebrow{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+  .gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .topbar{border-bottom:1px solid var(--line);padding:16px 0;text-align:center}
+  .brand{font-family:var(--disp);font-size:22px;letter-spacing:1.5px}
+  .brand b{color:var(--gold)}
+
+  .hero{position:relative;text-align:center;padding-block:52px 8px;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:820px;max-width:130%;height:480px;
+    background:radial-gradient(closest-side, rgba(205,174,114,.20), transparent 72%);pointer-events:none}
+  .hero .in{position:relative}
+  .hero h1{font-size:clamp(30px,5.4vw,52px);margin:14px 0 0;text-wrap:balance}
+  .hero .sub{color:var(--sub);font-size:clamp(15px,2vw,18px);max-width:56ch;margin:18px auto 0}
+  .hero .sub b{color:var(--ink);font-weight:500}
+
+  .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:34px auto 0;max-width:760px}
+  .val{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:center}
+  .val .vn{font-family:var(--disp);font-size:15px;letter-spacing:1px;color:var(--gold2)}
+  .val p{color:var(--sub);font-size:13px;margin:8px 0 0}
+
+  .cal-sec{padding-block:40px 20px}
+  .cal-head{text-align:center;margin-bottom:22px}
+  .cal-head h2{font-family:var(--disp);font-weight:400;font-size:clamp(22px,3.6vw,30px);letter-spacing:.5px;margin:0}
+  .cal-head p{color:var(--sub);font-size:14.5px;margin:12px auto 0;max-width:1000px;line-height:1.6}
+  .calwrap{max-width:1060px}
+  .calwrap .cal-card{max-width:900px;margin-left:auto;margin-right:auto}
+  @media(max-width:760px){ .cal-head p{max-width:52ch} }
+  .cal-card{background:#ffffff;border-radius:18px;padding:10px;box-shadow:0 24px 70px rgba(0,0,0,.55);border:1px solid rgba(205,174,114,.35)}
+  .cal-card iframe{display:block;width:100%;border:none;min-height:740px;border-radius:12px}
+
+  .expect{max-width:620px;margin:30px auto 0;text-align:center;color:var(--sub);font-size:14.5px}
+  .expect .t{font-family:var(--disp);font-size:18px;letter-spacing:.5px;color:var(--ink);margin-bottom:8px}
+
+  footer{border-top:1px solid var(--line);padding-block:30px 60px;text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
+  footer .fb{font-family:var(--disp);font-size:16px;letter-spacing:1px;color:var(--gold)}
+  footer .disc{max-width:60ch;margin:10px auto 0;line-height:1.6;font-size:11.5px}
+
+  b,strong{font-weight:600}
+  @media(max-width:640px){ .vals{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+  <div class="topbar"><span class="brand disp">BREED<b>WISE</b></span></div>
+
+  <div class="hero">
+    <div class="wrap in">
+      <span class="eyebrow">BreedWise · Clarity Call</span>
+      <h1 class="disp" id="headline" data-base="Let's Get Clarity On Your Next Step.">Let's Get Clarity On Your Next Step.</h1>
+      <p class="sub">You've taken the first step by applying. On this call we'll look at where your program is today, what's getting in the way, and the clearest next step to move it forward with <b>BreedWise</b>.</p>
+
+      <div class="vals">
+        <div class="val"><div class="vn">WHERE YOU ARE</div><p>An honest look at your program as it stands today.</p></div>
+        <div class="val"><div class="vn">WHAT'S IN THE WAY</div><p>The real bottleneck holding your program back.</p></div>
+        <div class="val"><div class="vn">YOUR CLEAREST STEP</div><p>The single next move that will matter most.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CALENDAR =====
+       PLACEHOLDER widget URL — replace the booking id below with Regina's real
+       "Clarity Call" GHL calendar id once provided. -->
+  <section class="cal-sec">
+    <div class="wrap calwrap">
+      <div class="cal-head">
+        <h2 class="disp">Choose Your Time</h2>
+        <p>This is a focused conversation about your breeding program — where you are, what you're trying to improve, and what's currently getting in the way. Come ready to talk specifics, and we'll map out the clearest path forward together.</p>
+      </div>
+      <div class="cal-card">
+        <iframe id="calFrame" src="https://link.breedwise.io/widget/booking/PLACEHOLDER_REGINA_CLARITY_CALL" allow="payment" scrolling="no"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="expect">
+    <div class="wrap">
+      <div class="t disp">What To Expect</div>
+      <p>A real conversation, not a generic sales presentation. Bring your current pricing, your breed(s), and the #1 thing you most want to improve. We'll take it from there.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fb">BREEDWISE</div>
+    <div class="disc">Breedwise LLC · 800 N King Street, Suite 304 #4050, Wilmington, DE<br>Nothing on this site is veterinary, legal, tax, or investment advice. Consult your own licensed professionals before making decisions that affect your dogs, business, or finances.</div>
+  </footer>
+
+  <!-- GHL booking widget resizer -->
+  <script src="https://link.breedwise.io/js/form_embed.js" type="text/javascript"></script>
+  <script>
+    // Apply the captured prefill (from __bwPrefill) to the calendar + headline.
+    (function(){
+      var d = window.__bwPrefill || { name:'', email:'', phone:'' };
+      var f = (d.name || '').replace(/[^a-zA-Z' -]/g,'').slice(0,24);
+      if (f) {
+        var h = document.getElementById('headline');
+        if (h) h.textContent = f + ", " + h.getAttribute('data-base');
+      }
+      var ifr = document.getElementById('calFrame');
+      if (ifr && ifr.src && (f || d.email || d.phone)) {
+        try{
+          var u = new URL(ifr.src);
+          if (f) u.searchParams.set('first_name', f);
+          if (d.email) u.searchParams.set('email', d.email);
+          if (d.phone) u.searchParams.set('phone', d.phone);
+          ifr.src = u.toString();
+        }catch(err){}
+      }
+    })();
+
+    // ===== GO-LIVE TODO (do NOT enable yet) =====
+    // The booking-complete -> confirmation-page redirect and any Schedule event
+    // are intentionally left out. They get wired during the tracking go-live
+    // (after the old server-side booking event is turned off) so Meta doesn't
+    // count each booking twice.
+  </script>
+</body>
+</html>
