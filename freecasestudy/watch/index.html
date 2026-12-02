@@ -316,7 +316,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
       const fbc = lead.fbc || readCookie('_fbc');                 if (fbc) h.fbc = fbc;
       const fbp = lead.fbp || readCookie('_fbp');                 if (fbp) h.fbp = fbp;
       const fbclid = lead.fbclid || p.get('fbclid');              if (fbclid) h.fbclid = fbclid;
-      ['utm_source','utm_medium','utm_campaign','utm_content']
+      ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']
         .forEach(k => { const v = lead[k] || p.get(k); if (v) h[k] = v; });
       return h;
     }

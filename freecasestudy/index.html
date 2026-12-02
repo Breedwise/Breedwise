@@ -420,7 +420,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
         const first_name = parts.shift() || name;
         const last_name = parts.join(' ');            // booking form requires it; carry it through
         const lead = { first_name, last_name, email, phone, fbc:rc('_fbc'), fbp:rc('_fbp'), fbclid:qs.get('fbclid')||'' };
-        ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(k => { if (utm[k]) lead[k] = utm[k]; });
+        ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k => { if (utm[k]) lead[k] = utm[k]; });
         Object.keys(lead).forEach(k => { if (!lead[k]) delete lead[k]; });
         sessionStorage.setItem('bw_lead', JSON.stringify(lead));
       } catch(_) {}
