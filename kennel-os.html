@@ -2982,6 +2982,7 @@ async function refreshCaches(){
   var n=Number(S.dash.tasks_due||0);
   el('alertN').style.display=n?'grid':'none';el('alertN').textContent=n>9?'9+':String(n);
   await probeRepro();
+  await probeTiming();
   renderNav();
 }
 
@@ -3065,6 +3066,128 @@ function wireRepro(){
     return {ini:'\ud83d\udc3e',t:l.name||('Litter \u00b7 '+fshort(l.whelp_date)),
       s:[dogName(l.dam_id),dogName(l.sire_id)].filter(Boolean).join(' \u00d7 ')||'Pairing TBD',
       right:l.whelp_date?fshort(l.whelp_date):'',rsub:pups,status:l.status};};
+}
+
+/* ─── analyzer-aware timing, and semen quality ───────────────────
+   Dr. Dave's point: progesterone does not read the same on every
+   machine, so a threshold applied without knowing the analyzer is a
+   guess dressed as advice. The thresholds now live in
+   kos_assay_profiles, a table a vet can edit, and a machine with no
+   profile is NOT interpreted — the number is shown and the app says
+   so. A wrong window costs a breeding or mistimes a surgical AI;
+   silence costs nothing.
+
+   Semen was not recorded at all, so a stud's decline was invisible
+   until a run of empty cycles.
+
+   Both arrive with kennel-os-repro-timing.sql. Until it is run this
+   stays dark and the page behaves exactly as it did before. */
+var TIMING=false, TIMING_WIRED=false, SEMEN=false, ASSAYS=[];
+
+async function probeTiming(){
+  try{ var r=await sb.from('kos_progesterone').select('assay').limit(1); TIMING=!r.error; }
+  catch(e){ TIMING=false; }
+  if(TIMING){
+    try{ var p=await sb.from('kos_assay_profiles').select('*').eq('active',true);
+         ASSAYS=(p&&p.data)||[]; }catch(e){ ASSAYS=[]; }
+    try{ var q=await sb.from('kos_semen').select('id').limit(1); SEMEN=!q.error; }
+    catch(e){ SEMEN=false; }
+  }
+  if(TIMING&&!TIMING_WIRED)wireTiming();
+  return TIMING;
+}
+
+function assayProfile(a){
+  for(var i=0;i<ASSAYS.length;i++)if(ASSAYS[i].assay===a)return ASSAYS[i];
+  return null;}
+function assayLabel(a){var p=assayProfile(a);return p?p.label:(a||'');}
+function assayOpts(){return ASSAYS.map(function(p){return [p.assay,p.label];});}
+
+/* ng/mL whatever was typed, mirroring the generated column so a row
+   reads the same before and after it round-trips. */
+function ngOf(x){
+  if(x.value_ng!=null)return Number(x.value_ng);
+  return x.unit==='nmol/L'?Number(x.value)/3.18:Number(x.value);}
+
+/* The interpretation — and its refusal. */
+function progRead(x){
+  var ng=ngOf(x), p=assayProfile(x.assay);
+  if(!x.assay) return {t:'Analyzer not recorded',s:'Timing not applied — record the machine'};
+  if(!p||p.ovulation==null)
+    return {t:assayLabel(x.assay),s:'No timing profile for this analyzer'};
+  if(p.baseline_max!=null&&ng<Number(p.baseline_max))
+    return {t:'Baseline',s:'Under '+p.baseline_max+' ng/mL — not close yet'};
+  if(p.lh_low!=null&&ng<Number(p.lh_low))
+    return {t:'Rising',s:'Recheck in 24–48 hours'};
+  if(p.lh_high!=null&&ng<Number(p.lh_high))
+    return {t:'LH surge range',s:p.lh_low+'–'+p.lh_high+' is commonly read as day 0'};
+  if(p.fertile_low!=null&&ng<Number(p.fertile_low))
+    return {t:'Ovulation window',s:'~'+p.ovulation+' ng/mL is ovulation; fertile days follow'};
+  if(p.fertile_high!=null&&ng<Number(p.fertile_high))
+    return {t:'Fertile period',s:'Typical breeding window'};
+  return {t:'Past peak',s:'Beyond the usual window for this analyzer'};}
+
+function navAdd(group,item){
+  for(var i=0;i<NAV.length;i++)if(NAV[i].g===group){
+    for(var j=0;j<NAV[i].items.length;j++)if(NAV[i].items[j][0]===item[0])return;
+    NAV[i].items.push(item);return;}}
+
+function wireTiming(){
+  TIMING_WIRED=true;
+
+  insertAfter(RES.progesterone.fields,'value',[
+    {k:'unit', l:'Unit',     t:'sel',opts:['ng/mL','nmol/L'],h:1},
+    {k:'assay',l:'Analyzer', t:'ref',opts:assayOpts,h:1}
+  ]);
+  RES.progesterone.search=['lab','notes','assay'];
+  RES.progesterone.fields[2].l='Value';
+
+  RES.progesterone.row=function(x){
+    var n=progRead(x),ng=ngOf(x);
+    return {ini:'🧪',
+      t:ng.toFixed(1)+' ng/mL'+(x.unit==='nmol/L'?' ('+Number(x.value).toFixed(1)+' nmol/L)':''),
+      s:n.t+' · '+(assayLabel(x.assay)||x.lab||fshort(x.drawn_on)),
+      right:fshort(x.drawn_on),rsub:n.s};};
+
+  if(!SEMEN)return;
+
+  RES.semen={table:'kos_semen',title:'Semen Analysis',sub:'Count, motility, morphology',
+    order:'collected_on',asc:false,
+    search:['collected_by','notes','handling'],
+    filterKey:'handling',filters:['fresh','chilled','frozen'],
+    fields:[
+      {k:'dog_id',l:'Sire',t:'ref',opts:function(){return dogOpts('Male');},req:1,h:1},
+      {k:'collected_on',l:'Collected',t:'date',req:1,h:1},
+      {k:'collected_at',l:'Time',t:'time',h:1},
+      {k:'handling',l:'Handling',t:'sel',opts:['fresh','chilled','frozen'],h:1},
+      {k:'collected_by',l:'Collected by',t:'text',h:1},
+      {k:'volume_ml',l:'Volume (mL)',t:'money',h:1},
+      {k:'conc_m_per_ml',l:'Concentration (million/mL)',t:'money',h:1},
+      {k:'motility_total_pct',l:'Total motility %',t:'num',h:1},
+      {k:'motility_prog_pct',l:'Progressive motility %',t:'num',h:1},
+      {k:'morph_normal_pct',l:'Normal morphology %',t:'num',h:1},
+      {k:'morph_primary_pct',l:'Primary defects %',t:'num',h:1},
+      {k:'morph_secondary_pct',l:'Secondary defects %',t:'num',h:1},
+      {k:'post_thaw_pct',l:'Post-thaw motility %',t:'num',h:1},
+      {k:'colour',l:'Colour',t:'text',h:1},{k:'ph',l:'pH',t:'money',h:1},
+      {k:'breeding_id',l:'Used for breeding',t:'ref',
+       opts:function(){return S.cache.breedings||[];},h:1},
+      {k:'notes',l:'Notes',t:'area'}],
+    row:function(x){
+      var mot=x.motile_sperm_m!=null?Number(x.motile_sperm_m):null;
+      var tot=x.total_sperm_m!=null?Number(x.total_sperm_m):null;
+      var bits=[];
+      if(x.motility_prog_pct!=null)bits.push(x.motility_prog_pct+'% progressive');
+      else if(x.motility_total_pct!=null)bits.push(x.motility_total_pct+'% motile');
+      if(x.morph_normal_pct!=null)bits.push(x.morph_normal_pct+'% normal');
+      if(x.post_thaw_pct!=null)bits.push(x.post_thaw_pct+'% post-thaw');
+      return {ini:'🔬',t:dogName(x.dog_id)||'Stud',
+        s:bits.join(' · ')||'No quality recorded',
+        right:mot!=null?mot.toFixed(0)+'M motile':(tot!=null?tot.toFixed(0)+'M total':''),
+        rsub:fshort(x.collected_on),status:x.handling};}};
+
+  navAdd('Kennel',['semen','spark','Semen Analysis']);
+  EXPORT_TABLES.push(['kos_semen','semen','Semen analysis']);
 }
 
 /* ─── quick add ────────────────────────────────────────────────── */
