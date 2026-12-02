@@ -144,7 +144,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
 <body>
   <header><div class="hd">
     <a class="logo" href="/freecasestudy" aria-label="Breedwise"><img src="https://assets.cdn.filesafe.space/CaY2COJob6LTwRzXFsWD/media/69190de2608ee72ac778fec3.png" alt="Breedwise"></a>
-    <button class="nav-cta" data-scroll>Book Your Call</button>
+    <button class="nav-cta" data-scroll>Apply Now</button>
   </div></header>
 
   <main class="wrap">
@@ -167,25 +167,23 @@ fbq('init','1337266034525554');fbq('track','PageView');
 
     <p class="ethicsline">All without changing his dogs, overbreeding, or compromising his ethics.</p>
 
-    <div class="cta-wrap"><button class="cta" data-scroll>Book Your Call →</button></div>
+    <div class="cta-wrap"><button class="cta" data-scroll>Apply For Your Call →</button></div>
 
-    <!-- ══════ BOOKING (calendar + application in one) ══════ -->
+    <!-- ══════ APPLY (gates the calendar — routes to Austin / Regina / nurture) ══════ -->
     <section class="sec" id="book">
       <div class="sec-h">
         <div class="eyebrow">Your next step</div>
-        <h2>Book Your Breeding Program &amp; Enrollment Call</h2>
+        <h2>Apply For Your Breeding Program &amp; Enrollment Call</h2>
         <p>This is for breeders already operating (or preparing to whelp their first litters) who are ready to invest in building a serious, ethical program over the next 30&ndash;90 days if it&rsquo;s a fit.</p>
       </div>
       <div class="watch-first">
         <div class="wf"><b>Step 1:</b><span>Watch the full 7-minute case study above.</span></div>
-        <div class="wf"><b>Step 2:</b><span>Pick a time below and answer the questions to reserve your call.</span></div>
+        <div class="wf"><b>Step 2:</b><span>Answer a few quick questions so we can match you with the right person &amp; time for your call.</span></div>
       </div>
-      <div class="bookcard">
-        <div class="calwrap">
-          <iframe src="https://link.breedwise.io/widget/booking/Vf5YgCxLMJqdeAbYFOfB" scrolling="no" id="Vf5YgCxLMJqdeAbYFOfB_1783878733938" title="Book your Breeding Program & Enrollment Call"></iframe>
-        </div>
+      <div class="cta-wrap" style="margin-top:22px">
+        <button class="cta block" data-apply style="max-width:440px;margin:0 auto">Start My Application →</button>
       </div>
-      <p class="book-note">We review every booking. If we don&rsquo;t think we can help, we&rsquo;ll cancel the call and email you why, so the only calls that happen are ones worth your time. Either way, you&rsquo;ll leave with clear next steps.</p>
+      <p class="book-note">Takes about 2 minutes. We review every application — if we don&rsquo;t think we can help, we&rsquo;ll tell you why, so the only calls that happen are ones worth your time. Either way, you&rsquo;ll leave with clear next steps.</p>
     </section>
 
     <!-- ══════ WHAT WE'LL DO ══════ -->
@@ -250,7 +248,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
           </ul>
         </div>
       </div>
-      <div class="cta-wrap" style="margin-top:30px"><button class="cta" data-scroll>Book Your Call →</button></div>
+      <div class="cta-wrap" style="margin-top:30px"><button class="cta" data-scroll>Apply For Your Call →</button></div>
     </section>
 
     <!-- ══════ FAQ ══════ -->
@@ -291,19 +289,35 @@ fbq('init','1337266034525554');fbq('track','PageView');
     const $$ = s => Array.from(document.querySelectorAll(s));
     $('#yr').textContent = new Date().getFullYear();
 
-    // Every CTA scrolls to the booking calendar.
+    // Every [data-scroll] CTA scrolls down to the application block.
     $$('[data-scroll]').forEach(b => b.addEventListener('click', () => {
       $('#book').scrollIntoView({behavior:'smooth', block:'start'});
     }));
 
-    // Carry first-touch attribution (ref/utm) from the opt-in into the booking widget so
-    // the booking is tied to the same lead/affiliate. Runs before form_embed.js loads below.
-    (function(){
-      const incoming = location.search.replace(/^\?/,'');
-      if (!incoming) return;
-      const f = document.getElementById('Vf5YgCxLMJqdeAbYFOfB_1783878733938');
-      if (f) f.src = f.src + (f.src.includes('?') ? '&' : '?') + incoming;
-    })();
+    // ── APPLICATION HANDOFF ──────────────────────────────────────────
+    // The Apply CTA forwards the opt-in's details to the v2 Typeform as
+    // hidden fields; Typeform then routes the finished application to the
+    // right book page (Austin / Regina) or to nurture. Full-page redirect
+    // (not an iframe) so the form AND its redirect-to-book-page ending run
+    // at the top level. Hidden-field names below match the Typeform exactly:
+    //   first_name, email, phone, contact_id,
+    //   utm_source, utm_medium, utm_campaign, utm_content, fbclid, fbc, fbp
+    const TF_APPLY = 'https://form.typeform.com/to/iumRGKyr';
+    function buildApplyUrl(){
+      const p = new URLSearchParams(location.search);
+      const out = new URLSearchParams();
+      const first = (p.get('first_name') || p.get('fname') || p.get('name') || '').trim();
+      if (first) out.set('first_name', first);
+      const cid = p.get('contact_id') || p.get('cid') || p.get('contactId');
+      if (cid) out.set('contact_id', cid);
+      ['email','phone','utm_source','utm_medium','utm_campaign','utm_content','fbclid','fbc','fbp']
+        .forEach(k => { const v = p.get(k); if (v) out.set(k, v); });
+      const qs = out.toString();
+      return TF_APPLY + (qs ? '?' + qs : '');
+    }
+    $$('[data-apply]').forEach(b => b.addEventListener('click', () => {
+      window.location.href = buildApplyUrl();
+    }));
 
     // Big branded play button over the VSL — hide on play, restore on pause/end.
     (function(){
@@ -315,7 +329,5 @@ fbq('init','1337266034525554');fbq('track','PageView');
       v.addEventListener('ended', () => b.classList.remove('hidden'));
     })();
   </script>
-  <!-- GHL booking widget auto-resizer -->
-  <script src="https://link.breedwise.io/js/form_embed.js" type="text/javascript"></script>
 </body>
 </html>
