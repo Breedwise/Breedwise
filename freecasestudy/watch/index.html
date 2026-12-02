@@ -144,7 +144,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
 <body>
   <header><div class="hd">
     <a class="logo" href="/freecasestudy" aria-label="Breedwise"><img src="https://assets.cdn.filesafe.space/CaY2COJob6LTwRzXFsWD/media/69190de2608ee72ac778fec3.png" alt="Breedwise"></a>
-    <button class="nav-cta" data-scroll>Apply Now</button>
+    <button class="nav-cta" data-apply>Apply Now</button>
   </div></header>
 
   <main class="wrap">
@@ -167,23 +167,24 @@ fbq('init','1337266034525554');fbq('track','PageView');
 
     <p class="ethicsline">All without changing his dogs, overbreeding, or compromising his ethics.</p>
 
-    <div class="cta-wrap"><button class="cta" data-scroll>Apply For Your Call →</button></div>
+    <div class="cta-wrap"><button class="cta" data-apply>Apply For Your Call →</button></div>
 
     <!-- ══════ APPLY (gates the calendar — routes to Austin / Regina / nurture) ══════ -->
     <section class="sec" id="book">
       <div class="sec-h">
         <div class="eyebrow">Your next step</div>
-        <h2>Apply For Your Breeding Program &amp; Enrollment Call</h2>
+        <h2>Apply For Your Call</h2>
         <p>This is for breeders already operating (or preparing to whelp their first litters) who are ready to invest in building a serious, ethical program over the next 30&ndash;90 days if it&rsquo;s a fit.</p>
       </div>
       <div class="watch-first">
         <div class="wf"><b>Step 1:</b><span>Watch the full 7-minute case study above.</span></div>
-        <div class="wf"><b>Step 2:</b><span>Answer a few quick questions so we can match you with the right person &amp; time for your call.</span></div>
+        <div class="wf"><b>Step 2:</b><span>Answer a short application &mdash; about 2 minutes.</span></div>
+        <div class="wf"><b>Step 3:</b><span>Pick a time on the calendar that appears.</span></div>
       </div>
       <div class="cta-wrap" style="margin-top:22px">
         <button class="cta block" data-apply style="max-width:440px;margin:0 auto">Start My Application →</button>
       </div>
-      <p class="book-note">Takes about 2 minutes. We review every application — if we don&rsquo;t think we can help, we&rsquo;ll tell you why, so the only calls that happen are ones worth your time. Either way, you&rsquo;ll leave with clear next steps.</p>
+      <p class="book-note">Your answers match you to the right call. If now isn&rsquo;t the right time, you&rsquo;ll still leave with resources to help you get there.</p>
     </section>
 
     <!-- ══════ WHAT WE'LL DO ══════ -->
@@ -248,7 +249,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
           </ul>
         </div>
       </div>
-      <div class="cta-wrap" style="margin-top:30px"><button class="cta" data-scroll>Apply For Your Call →</button></div>
+      <div class="cta-wrap" style="margin-top:30px"><button class="cta" data-apply>Apply For Your Call →</button></div>
     </section>
 
     <!-- ══════ FAQ ══════ -->
@@ -265,7 +266,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
         </details>
         <details>
           <summary>How long is the call?<svg class="chev" width="16" height="10" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
-          <div class="a">About 45&ndash;60 minutes. Enough time to understand your program, answer key questions, and outline 3&ndash;5 tactical next steps.</div>
+          <div class="a">About 20 minutes. Enough time to understand your program, answer key questions, and outline your clearest next steps.</div>
         </details>
         <details>
           <summary>Can I watch the case study later?<svg class="chev" width="16" height="10" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
@@ -289,47 +290,46 @@ fbq('init','1337266034525554');fbq('track','PageView');
     const $$ = s => Array.from(document.querySelectorAll(s));
     $('#yr').textContent = new Date().getFullYear();
 
-    // Every [data-scroll] CTA scrolls down to the application block.
-    $$('[data-scroll]').forEach(b => b.addEventListener('click', () => {
-      $('#book').scrollIntoView({behavior:'smooth', block:'start'});
-    }));
-
     // ── APPLICATION HANDOFF ──────────────────────────────────────────
-    // The Apply CTA forwards the opt-in's details to the v2 Typeform as
-    // hidden fields; Typeform then routes the finished application to the
-    // right book page (Austin / Regina) or to nurture. Full-page redirect
-    // (not an iframe) so the form AND its redirect-to-book-page ending run
-    // at the top level. Hidden-field names below match the Typeform exactly:
+    // Every Apply CTA opens the v2 Typeform as a popup (Typeform embed SDK)
+    // and passes the opt-in's details as HIDDEN FIELDS via the SDK — so they
+    // never appear in the address bar. Typeform then routes the finished
+    // application to the right book page (Austin / Regina) or to nurture.
+    // Identity comes from the opt-in via same-origin sessionStorage (never a
+    // URL, so it never reaches this page's Meta pixel); fbc/fbp also read live
+    // from Meta's cookies. Hidden-field keys match the Typeform exactly:
     //   first_name, email, phone, contact_id,
     //   utm_source, utm_medium, utm_campaign, utm_content, fbclid, fbc, fbp
-    const TF_APPLY = 'https://form.typeform.com/to/iumRGKyr';
+    // (contact_id is matched server-side by email, so it's optional here.)
+    const TF_ID = 'iumRGKyr';
     const readCookie = n => { const m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
-    function buildApplyUrl(){
+    function buildHidden(){
       const p = new URLSearchParams(location.search);
-      // Identity comes from the opt-in via same-origin sessionStorage (never the URL,
-      // so it never reaches this page's Meta pixel). URL params are honored as a fallback.
       let lead = {}; try { lead = JSON.parse(sessionStorage.getItem('bw_lead') || '{}') || {}; } catch(_){}
-      const out = new URLSearchParams();
+      const h = {};
       const first = (lead.first_name || p.get('first_name') || p.get('fname') || p.get('name') || '').trim();
-      if (first) out.set('first_name', first);
-      const email = (lead.email || p.get('email') || '').trim();
-      if (email) out.set('email', email);
-      const phone = (lead.phone || p.get('phone') || '').trim();
-      if (phone) out.set('phone', phone);
-      const cid = lead.contact_id || p.get('contact_id') || p.get('cid') || p.get('contactId');
-      if (cid) out.set('contact_id', cid);
-      // fbc/fbp read live from Meta's own cookies on this domain → strongest CAPI match.
-      const fbc = readCookie('_fbc'), fbp = readCookie('_fbp');
-      if (fbc) out.set('fbc', fbc);
-      if (fbp) out.set('fbp', fbp);
-      ['utm_source','utm_medium','utm_campaign','utm_content','fbclid']
-        .forEach(k => { const v = p.get(k); if (v) out.set(k, v); });
-      const qs = out.toString();
-      return TF_APPLY + (qs ? '?' + qs : '');
+      if (first) h.first_name = first;
+      const email = (lead.email || p.get('email') || '').trim();  if (email) h.email = email;
+      const phone = (lead.phone || p.get('phone') || '').trim();  if (phone) h.phone = phone;
+      const cid = lead.contact_id || p.get('contact_id');         if (cid) h.contact_id = cid;
+      const fbc = lead.fbc || readCookie('_fbc');                 if (fbc) h.fbc = fbc;
+      const fbp = lead.fbp || readCookie('_fbp');                 if (fbp) h.fbp = fbp;
+      const fbclid = lead.fbclid || p.get('fbclid');              if (fbclid) h.fbclid = fbclid;
+      ['utm_source','utm_medium','utm_campaign','utm_content']
+        .forEach(k => { const v = lead[k] || p.get(k); if (v) h[k] = v; });
+      return h;
     }
-    $$('[data-apply]').forEach(b => b.addEventListener('click', () => {
-      window.location.href = buildApplyUrl();
-    }));
+    function openApply(){
+      const hidden = buildHidden();
+      if (window.tf && window.tf.createPopup) {
+        window.tf.createPopup(TF_ID, { hidden, size: 90, keepSession: true }).open();
+      } else {
+        // SDK blocked/slow → fall back to a full-page open of the same form.
+        const qs = new URLSearchParams(hidden).toString();
+        window.location.href = 'https://form.typeform.com/to/' + TF_ID + (qs ? '?' + qs : '');
+      }
+    }
+    $$('[data-apply]').forEach(b => b.addEventListener('click', openApply));
 
     // Big branded play button over the VSL — hide on play, restore on pause/end.
     (function(){
@@ -341,5 +341,8 @@ fbq('init','1337266034525554');fbq('track','PageView');
       v.addEventListener('ended', () => b.classList.remove('hidden'));
     })();
   </script>
+  <!-- Typeform embed SDK — powers the Apply popup; hidden fields are passed via JS, never the URL. -->
+  <link rel="stylesheet" href="https://embed.typeform.com/next/css/popup.css">
+  <script src="https://embed.typeform.com/next/embed.js"></script>
 </body>
 </html>
