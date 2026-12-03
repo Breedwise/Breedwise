@@ -14,11 +14,16 @@
   window.__bwPrefill = (function(){
     try{
       var p = new URLSearchParams(location.search);
+      // Typeform renders an empty recall value as a run of underscores ("_____"),
+      // and combined hidden+typed links can prefix/suffix a real value with them.
+      // Strip leading/trailing underscores so an all-underscore value becomes empty;
+      // internal underscores are preserved (valid in email addresses).
+      var clean = function(s){ return String(s || '').trim().replace(/^_+/, '').replace(/_+$/, '').trim(); };
       var data = {
-        name:  (p.get('name') || p.get('fname') || p.get('first_name') || '').trim(),
-        last:  (p.get('last_name') || p.get('lname') || '').trim(),
-        email: (p.get('email') || '').trim(),
-        phone: (p.get('phone') || '').trim()
+        name:  clean(p.get('name') || p.get('fname') || p.get('first_name')),
+        last:  clean(p.get('last_name') || p.get('lname')),
+        email: clean(p.get('email')),
+        phone: clean(p.get('phone'))
       };
       if (location.search) { history.replaceState(null, '', location.pathname + location.hash); }
       return data;
