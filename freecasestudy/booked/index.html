@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>You're Booked | Breedwise</title>
-<meta name="description" content="You're booked for your Breeding Program & Enrollment Call. Watch the short welcome video and see how to get the most from our time together.">
+<meta name="description" content="You're booked. Watch the short welcome video and see how to get the most from our call.">
 <!-- Meta Pixel -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -126,7 +126,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
     <section class="hero">
       <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
       <div class="eyebrow">You're all set</div>
-      <h1>You're Booked for Your Breeding Program &amp; Enrollment Call</h1>
+      <h1 id="bk-title">You're Booked for Your Call</h1>
       <p class="sub">Check your email for the <b>Google Meet link and calendar invite</b>. Watch this 2-minute video now so you know exactly what to expect and how to get the most from our time together.</p>
     </section>
 
@@ -146,10 +146,10 @@ fbq('init','1337266034525554');fbq('track','PageView');
       <div class="sec-h"><div class="eyebrow">Confirmed</div><h2>Your Call Details</h2></div>
       <div class="details">
         <dl>
-          <dt>Call type</dt><dd>Breeding Program &amp; Enrollment Call</dd>
+          <dt>Call type</dt><dd id="bk-calltype">Your Breedwise Call</dd>
           <dt>Where</dt><dd>Google Meet <span style="color:var(--muted);font-weight:400">(link in your email)</span></dd>
-          <dt>Length</dt><dd>45&ndash;60 minutes</dd>
-          <dt>Who</dt><dd>You (and your spouse/partner if they help with decisions)</dd>
+          <dt>Length</dt><dd id="bk-length">20 minutes</dd>
+          <dt>Who</dt><dd>You (and your partner if they share the decisions)</dd>
           <dt>When</dt><dd><b id="when">Check your calendar invite for the exact time</b></dd>
         </dl>
         <div class="note">Don't see the confirmation email in 5&ndash;10 minutes? Check your spam or promotions folder. If you still don't see it, email <a href="mailto:support@breedwise.io">support@breedwise.io</a> and we'll resend it.</div>
@@ -248,9 +248,9 @@ fbq('init','1337266034525554');fbq('track','PageView');
 
   <footer>
     <div class="wrap">
-      <p class="disc">Breedwise Academy and its team&rsquo;s results are not typical and are not a guarantee of your success. We work with experienced, committed breeders; your results will vary based on your dogs, program quality, market, education, effort, application, experience, and background. We do not know or track the &ldquo;average&rdquo; results of our students and cannot guarantee that you will make money, place puppies, or achieve any specific outcome using our strategies. Any numbers, case studies, or breeder stories shared are for illustrative and educational purposes only.</p>
-      <p class="disc">Nothing on this site is veterinary, legal, tax, or investment advice. You should consult your own licensed professionals before making decisions that affect your dogs, business, or finances. All content, images, and materials on this website are the property of Breedwise Academy, LLC and may not be used, reproduced, or distributed without our express written consent.</p>
-      Copyright © <span id="yr"></span> Breedwise Academy, LLC. All rights reserved. · <a href="/freecasestudy/privacy/">Privacy Policy</a> · <a href="/freecasestudy/terms/">Terms of Service</a>
+      <p class="disc">Breedwise and its team&rsquo;s results are not typical and are not a guarantee of your success. We work with experienced, committed breeders; your results will vary based on your dogs, program quality, market, education, effort, application, experience, and background. We do not know or track the &ldquo;average&rdquo; results of our students and cannot guarantee that you will make money, place puppies, or achieve any specific outcome using our strategies. Any numbers, case studies, or breeder stories shared are for illustrative and educational purposes only.</p>
+      <p class="disc">Nothing on this site is veterinary, legal, tax, or investment advice. You should consult your own licensed professionals before making decisions that affect your dogs, business, or finances. All content, images, and materials on this website are the property of Breedwise LLC and may not be used, reproduced, or distributed without our express written consent.</p>
+      Copyright © <span id="yr"></span> Breedwise LLC. All rights reserved. · <a href="/freecasestudy/privacy/">Privacy Policy</a> · <a href="/freecasestudy/terms/">Terms of Service</a>
     </div>
   </footer>
 
@@ -265,17 +265,31 @@ fbq('init','1337266034525554');fbq('track','PageView');
              || qs.get('event_start_time') || qs.get('start_time') || '';
     if (when) document.getElementById('when').textContent = decodeURIComponent(when);
 
+    // ── Call name + length per calendar (redirect passes ?call=fit or ?call=clarity) ──
+    // Both calls are 20 minutes; the label changes so a Fit/Clarity booker isn't told
+    // they booked an hour-long enrollment call.
+    var CALLS = {
+      fit:     { name: 'Breedwise Fit Call', len: '20 minutes' },
+      clarity: { name: 'Clarity Call',       len: '20 minutes' }
+    };
+    var call = CALLS[(qs.get('call') || '').toLowerCase()] || { name: 'Your Breedwise Call', len: '20 minutes' };
+    var _t = document.getElementById('bk-title');    if (_t) _t.textContent = "You're Booked for Your " + call.name;
+    var _c = document.getElementById('bk-calltype'); if (_c) _c.textContent = call.name;
+    var _l = document.getElementById('bk-length');   if (_l) _l.textContent = call.len;
+
     // ── Conversion signal for ad platforms (a booking happened) ──
-    // Fire ONCE per booking. Guard against refreshes / back-button / revisits
-    // re-counting Schedule (keyed to the appointment time when available).
+    // Fire ONCE per booking, and dedupe with the server-side Schedule (meta-schedule)
+    // by using the appointment id as the shared eventID. The calendar redirect must
+    // include ?appointment_id=  (and the server event must use the same id).
     (function(){
       if (!window.fbq) return;
-      var key = 'bw_sched_' + (when || 'once');
+      var apptId = qs.get('appointment_id') || qs.get('appointmentId') || qs.get('event_id') || '';
+      var key = 'bw_sched_' + (apptId || when || 'once');
       try {
         if (localStorage.getItem(key)) return;   // this booking already counted
         localStorage.setItem(key, '1');
       } catch (e) { /* storage blocked (private mode) — fall through and fire */ }
-      fbq('track','Schedule');
+      fbq('track','Schedule', {}, apptId ? { eventID: apptId } : undefined);
       fbq('trackCustom','CallBooked');
     })();
   </script>
