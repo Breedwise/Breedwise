@@ -266,10 +266,10 @@ fbq('init','1337266034525554');fbq('track','PageView');
     if (when) document.getElementById('when').textContent = decodeURIComponent(when);
 
     // ── Call name + length per calendar (redirect passes ?call=fit or ?call=clarity) ──
-    // Both calls are 20 minutes; the label changes so a Fit/Clarity booker isn't told
-    // they booked an hour-long enrollment call.
+    // Fit Call is 45 minutes, Clarity Call is 20; the label changes per calendar so a
+    // booker sees the right call name and length, not a generic enrollment-call pitch.
     var CALLS = {
-      fit:     { name: 'Breedwise Fit Call', len: '20 minutes' },
+      fit:     { name: 'Breedwise Fit Call', len: '45 minutes' },
       clarity: { name: 'Clarity Call',       len: '20 minutes' }
     };
     var call = CALLS[(qs.get('call') || '').toLowerCase()] || { name: 'Your Breedwise Call', len: '20 minutes' };
