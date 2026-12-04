@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Landing Funnel · Breedwise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#141418; --panel2:#1a1a20; --line:rgba(245,242,234,.10);
+    --ink:#f5f2ea; --mid:rgba(245,242,234,.74); --muted:rgba(245,242,234,.50);
+    --gold:#cdae72; --gold2:#e2cb86; --grad:linear-gradient(90deg,#c3a35c,#e2cb86);
+    --good:#6dbf90; --warn:#e0b063; --bad:#e0807e;
+    --disp:'Anton',Impact,sans-serif; --sans:'Poppins',-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:14px;line-height:1.5;
+    background-image:radial-gradient(120% 60% at 50% -8%,rgba(205,174,114,.08),transparent 60%);min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+  .disp{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+  a{color:var(--gold)}
+  .muted{color:var(--muted)} .mid{color:var(--mid)}
+
+  /* Gate */
+  #gate{max-width:380px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 26px;text-align:center}
+  #gate .wm{font-family:var(--disp);font-size:22px;letter-spacing:1.5px}
+  #gate .wm b{color:var(--gold);font-weight:400}
+  #gate p{color:var(--muted);font-size:12.5px;margin:6px 0 18px}
+  #gate input{width:100%;background:#0d0d10;border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font-size:14px;font-family:var(--sans)}
+  #gate button,.btn{margin-top:12px;width:100%;background:var(--grad);color:#1a1205;border:none;border-radius:10px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:var(--sans)}
+  #gate .err{color:var(--bad);font-size:12px;margin-top:10px;min-height:14px}
+
+  /* Header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  header .ttl{font-family:var(--disp);font-size:clamp(24px,4vw,34px);line-height:1}
+  header .ttl b{color:var(--gold);font-weight:400}
+  header .sub{color:var(--muted);font-size:12px;margin-top:4px}
+  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+  .tabs button{background:none;border:none;color:var(--mid);font-family:var(--sans);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:7px;cursor:pointer}
+  .tabs button.on{background:var(--grad);color:#1a1205}
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}
+  .toolbar .asof{color:var(--muted);font-size:11.5px}
+  .refresh{background:var(--panel);border:1px solid var(--line);color:var(--mid);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:var(--sans)}
+
+  /* KPI tiles */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+  .kpi .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .v{font-family:var(--disp);font-size:30px;line-height:1.05;margin-top:7px}
+  .kpi .v small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--gold)}
+  .kpi .d{font-size:11.5px;color:var(--mid);margin-top:4px}
+
+  /* Cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+  .card h2{font-family:var(--sans);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-bottom:4px}
+  .card .note{color:var(--muted);font-size:11.5px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+
+  /* Funnel bars */
+  .frow{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+  .frow:first-of-type{border-top:none}
+  .frow .lab{font-size:12.5px;color:var(--mid)}
+  .frow .track{position:relative;height:26px;background:#0e0e12;border-radius:7px;overflow:hidden}
+  .frow .fill{position:absolute;left:0;top:0;bottom:0;background:var(--grad);border-radius:7px;min-width:3px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+  .frow .nums{text-align:right;min-width:116px;font-size:12px;color:var(--muted)}
+  .frow .nums b{font-family:var(--disp);font-weight:400;font-size:19px;color:var(--ink);display:block;letter-spacing:.3px}
+  .frow .drop{color:var(--bad);font-size:10.5px}
+  .frow .keep{color:var(--good);font-size:10.5px}
+
+  /* bucket bars */
+  .bk{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:10px;margin:7px 0;font-size:12px;color:var(--mid)}
+  .bk .t{height:16px;background:#0e0e12;border-radius:5px;overflow:hidden;position:relative}
+  .bk .f{position:absolute;left:0;top:0;bottom:0;background:var(--grad);border-radius:5px;min-width:2px}
+  .bk .n{text-align:right;color:var(--ink);font-weight:600}
+  .big{font-family:var(--disp);font-size:34px;line-height:1}
+  .big small{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400}
+
+  table.ads{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  table.ads th,table.ads td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+  table.ads th:first-child,table.ads td:first-child{text-align:left;color:var(--mid)}
+  table.ads thead th{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  table.ads td b{color:var(--ink)}
+
+  .banner{background:rgba(205,174,114,.08);border:1px solid rgba(205,174,114,.28);border-radius:12px;padding:12px 15px;color:var(--gold2);font-size:12.5px;margin-bottom:16px}
+  #dash{display:none}
+  .foot{color:var(--muted);font-size:10.5px;text-align:center;margin-top:24px;line-height:1.6}
+  [data-tip]{cursor:default}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===== GATE ===== -->
+  <div id="gate">
+    <div class="wm disp">BREED<b>WISE</b></div>
+    <p>Landing-page funnel dashboard. Enter the dashboard passcode.</p>
+    <input id="secret" type="password" placeholder="Dashboard passcode" autocomplete="current-password">
+    <button id="enter">View dashboard</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="dash">
+    <header>
+      <div>
+        <div class="ttl disp">Landing <b>Funnel</b></div>
+        <div class="sub">review.breedwise.io/freecasestudy &nbsp;·&nbsp; opt-ins, view time, click-through & drop-off</div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-w="today">Today</button>
+        <button data-w="7d" class="on">7 days</button>
+        <button data-w="30d">30 days</button>
+        <button data-w="all">All</button>
+      </div>
+    </header>
+    <div class="toolbar">
+      <button class="refresh" id="refresh">↻ Refresh</button>
+      <span class="asof" id="asof"></span>
+    </div>
+
+    <div id="banner"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h2>The Funnel</h2>
+      <div class="note">Unique visitors through each step, with conversion from the top and drop-off from the previous step. Hover a bar for detail.</div>
+      <div id="funnel"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Landing-page engagement</h2>
+        <div class="note">How long people stay and how far they scroll on the opt-in page.</div>
+        <div style="display:flex;gap:26px;margin-bottom:14px">
+          <div><div class="big" id="avgTime">–</div><div class="muted" style="font-size:11px">avg. time on page</div></div>
+          <div><div class="big" id="avgScroll">–</div><div class="muted" style="font-size:11px">avg. scroll depth</div></div>
+        </div>
+        <div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Scroll-depth distribution</div>
+        <div id="scrollBk"></div>
+      </div>
+      <div class="card">
+        <h2>Case-study video</h2>
+        <div class="note">How much of the 7-minute case study people actually watch (watch page).</div>
+        <div style="margin-bottom:14px">
+          <div class="big" id="avgVid">–</div><div class="muted" style="font-size:11px">avg. watched</div>
+        </div>
+        <div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Watch-completion distribution</div>
+        <div id="vidBk"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ad performance <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· from Meta</span></h2>
+      <div id="adsWrap"></div>
+    </div>
+
+    <div class="foot">
+      First-party funnel data from your own pages (anonymous, no PII) · ad metrics from Meta · access gated by passcode.<br>
+      Passcode is stored only in this browser tab. <a href="#" id="signout">Sign out</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var EP = "https://xhjdowbnqcsvhtcccuqx.supabase.co/functions/v1/funnel-stats";
+  var $ = function(id){ return document.getElementById(id); };
+  var win = "7d";
+  var secret = "";
+  try { secret = sessionStorage.getItem("bw_dash_secret") || ""; } catch(e){}
+
+  function fmt(n){ n = Number(n)||0; return n>=1000 ? n.toLocaleString() : String(n); }
+  function pct(x){ return (Math.round((Number(x)||0)*1000)/10) + "%"; }
+  function money(n){ return "$" + (Number(n)||0).toLocaleString(undefined,{maximumFractionDigits:2}); }
+  function dur(s){ s=Math.round(Number(s)||0); var m=Math.floor(s/60), r=s%60; return m>0 ? (m+"m "+r+"s") : (r+"s"); }
+
+  function showDash(){ $("gate").style.display="none"; $("dash").style.display="block"; }
+  function showGate(msg){ $("dash").style.display="none"; $("gate").style.display="block"; if(msg) $("gateErr").textContent=msg; }
+
+  async function load(){
+    if(!secret){ showGate(""); return; }
+    $("asof").textContent = "loading…";
+    try{
+      var r = await fetch(EP + "?window=" + encodeURIComponent(win) + "&secret=" + encodeURIComponent(secret));
+      if(r.status===401){ try{sessionStorage.removeItem("bw_dash_secret");}catch(e){} secret=""; showGate("Wrong passcode."); return; }
+      var d = await r.json();
+      if(!d.ok){ $("asof").textContent="error loading"; return; }
+      showDash(); render(d);
+    }catch(e){ $("asof").textContent = "network error"; }
+  }
+
+  function render(d){
+    $("asof").textContent = "as of " + new Date(d.updated_at).toLocaleString() + " · window: " + d.window + " · " + fmt(d.unique_visitors) + " unique visitors";
+
+    var f = {}; (d.funnel||[]).forEach(function(s){ f[s.key]=s; });
+    var ad = d.ads && d.ads.available ? (d.ads.last7d || d.ads.today) : null;
+
+    // empty-state banner
+    var empty = (d.unique_visitors||0)===0 && (!ad || (ad.clicks||0)===0);
+    $("banner").innerHTML = empty
+      ? '<div class="banner">No traffic in this window yet. The moment your ads go live, opt-ins, view times, video watch-through and drop-off will populate here automatically — no setup needed.</div>'
+      : "";
+
+    // KPI tiles
+    var optins = f.optins||{count:0,rate_overall:0};
+    var apps = f.applications||{count:0};
+    var books = f.bookings||{count:0};
+    var landing = f.landing_views||{count:0};
+    var kpis = [
+      {k:"Landing visits", v:fmt(landing.count), d:"unique"},
+      {k:"Opt-ins", v:fmt(optins.count), sub:pct(optins.rate_overall), d:"of visits"},
+      {k:"Applications", v:fmt(apps.count), d:"completed"},
+      {k:"Calls booked", v:fmt(books.count), d:"reached confirmation"},
+    ];
+    if(ad){
+      kpis = kpis.concat([
+        {k:"Ad spend (7d)", v:money(ad.spend), d:fmt(ad.clicks)+" clicks"},
+        {k:"Ad CTR", v:pct((ad.ctr||0)/100), d:"link CTR"},
+        {k:"CPC", v:money(ad.cpc), d:"per click"},
+        {k:"Cost / opt-in", v:money(ad.cpl), d:fmt(ad.leads)+" leads"},
+      ]);
+    }
+    $("kpis").innerHTML = kpis.map(function(t){
+      return '<div class="kpi"><div class="k">'+t.k+'</div><div class="v">'+t.v+(t.sub?' <small>'+t.sub+'</small>':'')+'</div><div class="d">'+(t.d||'')+'</div></div>';
+    }).join("");
+
+    // Funnel bars
+    var steps = d.funnel||[];
+    var max = Math.max(1, (steps[0]&&steps[0].count)||0);
+    $("funnel").innerHTML = steps.map(function(s,i){
+      var w = Math.max(2, (s.count/max)*100);
+      var dropHtml = i===0 ? '<span class="muted">—</span>'
+        : (s.dropoff_from_prev>0
+            ? '<span class="drop">▼ '+fmt(s.dropoff_from_prev)+' lost ('+pct(1-(s.rate_from_prev||0))+')</span>'
+            : '<span class="keep">held</span>');
+      var tip = s.label+": "+fmt(s.count)+"  ·  "+pct(s.rate_overall)+" of visits"+(i>0?("  ·  "+pct(s.rate_from_prev)+" of previous step"):"");
+      return '<div class="frow"><div class="lab">'+s.label+'</div>'
+        + '<div class="track" data-tip title="'+tip+'"><div class="fill" style="width:'+w+'%"></div></div>'
+        + '<div class="nums"><b>'+fmt(s.count)+'</b>'+pct(s.rate_overall)+' of visits<br>'+dropHtml+'</div></div>';
+    }).join("");
+
+    // Engagement
+    var eo = (d.engagement&&d.engagement.optin)||{}; var ew=(d.engagement&&d.engagement.watch)||{};
+    $("avgTime").innerHTML = eo.sessions ? dur(eo.avg_seconds) : '–';
+    $("avgScroll").innerHTML = eo.sessions ? (eo.avg_scroll_pct+'<small>%</small>') : '–';
+    $("avgVid").innerHTML = ew.sessions ? (ew.avg_video_pct+'<small>% of the video</small>') : '–';
+    $("scrollBk").innerHTML = buckets(eo.scroll_buckets, eo.sessions);
+    $("vidBk").innerHTML = buckets(ew.video_buckets, ew.sessions);
+
+    // Ads table
+    if(d.ads && d.ads.available){
+      var t=d.ads.today||{}, w7=d.ads.last7d||{};
+      var row=function(lab,fn){ return '<tr><td>'+lab+'</td><td><b>'+fn(t)+'</b></td><td>'+fn(w7)+'</td></tr>'; };
+      $("adsWrap").innerHTML = '<table class="ads"><thead><tr><th>Metric</th><th>Today</th><th>Last 7 days</th></tr></thead><tbody>'
+        + row("Spend", function(x){return money(x.spend);})
+        + row("Impressions", function(x){return fmt(x.impressions);})
+        + row("Clicks", function(x){return fmt(x.clicks);})
+        + row("CTR", function(x){return pct((x.ctr||0)/100);})
+        + row("CPC", function(x){return money(x.cpc);})
+        + row("Landing-page views", function(x){return fmt(x.landing_page_views);})
+        + row("Leads (opt-ins)", function(x){return fmt(x.leads);})
+        + row("Cost / opt-in", function(x){return money(x.cpl);})
+        + '</tbody></table>';
+    } else {
+      $("adsWrap").innerHTML = '<div class="muted" style="font-size:12px">Meta ad metrics unavailable'+(d.ads&&d.ads.need?(' ('+d.ads.need+' not set)'):'')+'. The first-party funnel above is unaffected.</div>';
+    }
+  }
+
+  function buckets(b, sessions){
+    b = b || {}; var keys=["0–25%","25–50%","50–75%","75–100%"];
+    var total = keys.reduce(function(s,k){return s+(b[k]||0);},0) || 0;
+    if(!sessions || !total) return '<div class="muted" style="font-size:11.5px">No sessions yet in this window.</div>';
+    return keys.map(function(k){
+      var n=b[k]||0; var w=Math.max(2,(n/total)*100);
+      return '<div class="bk"><span>'+k+'</span><span class="t"><span class="f" style="width:'+w+'%"></span></span><span class="n">'+n+'</span></div>';
+    }).join("");
+  }
+
+  // events
+  $("enter").addEventListener("click", function(){
+    var v=$("secret").value.trim(); if(!v){ $("gateErr").textContent="Enter the passcode."; return; }
+    secret=v; try{sessionStorage.setItem("bw_dash_secret",v);}catch(e){} $("gateErr").textContent=""; load();
+  });
+  $("secret").addEventListener("keydown", function(e){ if(e.key==="Enter") $("enter").click(); });
+  $("refresh").addEventListener("click", load);
+  $("signout").addEventListener("click", function(e){ e.preventDefault(); try{sessionStorage.removeItem("bw_dash_secret");}catch(e2){} secret=""; showGate(""); });
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(btn){
+    btn.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(b){b.classList.remove("on");});
+      btn.classList.add("on"); win=btn.getAttribute("data-w"); load();
+    });
+  });
+
+  // boot
+  if(secret) load(); else showGate("");
+</script>
+</body>
+</html>
