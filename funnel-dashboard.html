@@ -129,7 +129,7 @@
 
     <div class="card">
       <h2>The Funnel</h2>
-      <div class="note">Unique visitors through each step, with conversion from the top and drop-off from the previous step. Hover a bar for detail.</div>
+      <div class="note">Unique visitors through each step, with conversion from the top and drop-off from the previous step. Visits, opt-ins, watched and apply come from on-page tracking (live as of today); applications and bookings can include activity from before tracking started, so early percentages read oddly until traffic accrues. Hover a bar for detail.</div>
       <div id="funnel"></div>
     </div>
 
@@ -234,15 +234,17 @@
     var steps = d.funnel||[];
     var max = Math.max(1, (steps[0]&&steps[0].count)||0);
     $("funnel").innerHTML = steps.map(function(s,i){
-      var w = Math.max(2, (s.count/max)*100);
+      var w = Math.max(2, Math.min(100, (s.count/max)*100));
+      var sane = s.rate_overall <= 1.0001;   // later steps (apps/bookings) can exceed tracked visits pre-launch
+      var overallTxt = sane ? (pct(s.rate_overall)+' of visits') : '—';
       var dropHtml = i===0 ? '<span class="muted">—</span>'
         : (s.dropoff_from_prev>0
             ? '<span class="drop">▼ '+fmt(s.dropoff_from_prev)+' lost ('+pct(1-(s.rate_from_prev||0))+')</span>'
-            : '<span class="keep">held</span>');
-      var tip = s.label+": "+fmt(s.count)+"  ·  "+pct(s.rate_overall)+" of visits"+(i>0?("  ·  "+pct(s.rate_from_prev)+" of previous step"):"");
+            : '<span class="muted">—</span>');
+      var tip = s.label+": "+fmt(s.count)+(sane?("  ·  "+pct(s.rate_overall)+" of visits"):"")+((i>0 && s.rate_from_prev<=1.0001)?("  ·  "+pct(s.rate_from_prev)+" of previous step"):"");
       return '<div class="frow"><div class="lab">'+s.label+'</div>'
         + '<div class="track" data-tip title="'+tip+'"><div class="fill" style="width:'+w+'%"></div></div>'
-        + '<div class="nums"><b>'+fmt(s.count)+'</b>'+pct(s.rate_overall)+' of visits<br>'+dropHtml+'</div></div>';
+        + '<div class="nums"><b>'+fmt(s.count)+'</b>'+overallTxt+'<br>'+dropHtml+'</div></div>';
     }).join("");
 
     // Engagement
