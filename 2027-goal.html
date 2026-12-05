@@ -80,6 +80,7 @@
       <a class="btn" id="applyLink" href="https://form.typeform.com/to/iumRGKyr" target="_blank" rel="noopener">Apply for a strategy call &rarr;</a>
       <p class="note">We review every application before we book a call, to make sure we can actually help.</p>
     </div>
+    <p style="text-align:center;font-size:14px;color:var(--muted);margin:18px 0 0">Watch your inbox next week: we&rsquo;ll share what everyone picked, and the #1 thing holding each group back.</p>
   </section>
 
   <!-- Shown when there's no goal in the link -->
@@ -129,17 +130,17 @@
       res:['The Profitable Breeder Scorecard','See where your program is leaving money on the table.','Take the scorecard','/profitable-breeder-scorecard.html']
     },
     grow: {
-      letter:'D', name:'More puppies', sub:'grow to more litters, the right way',
-      intro:'More litters multiply whatever you already have, including what&rsquo;s broken. Grow the foundation first.',
+      letter:'D', name:'Grow the right way', sub:'systems first, then more litters',
+      intro:'More litters multiply whatever you already have, including what&rsquo;s broken. Build the foundation first.',
       steps:[
-        '<b>Fix your process before you add litters.</b> Whelping, puppy raising, sales, go-home day.',
-        '<b>Know your numbers per litter</b> so growth adds profit, not just work.',
-        '<b>Grow demand first.</b> More litters without a waitlist means more puppies waiting for homes.'
+        '<b>Write down your process for one area this month:</b> whelping, sales, or go-home day.',
+        '<b>Get dogs, litters, weights and inquiries into one place</b>, so growth doesn&rsquo;t live in your head.',
+        '<b>Grow demand before litters.</b> Know your numbers per litter, and have deposits waiting before you add more.'
       ],
-      res:['The Profitable Breeder Scorecard','Find out if your program is ready to grow.','Take the scorecard','/profitable-breeder-scorecard.html']
+      res:['Kennel OS','Your dogs, litters, weights, health schedules and inquiries in one place.','See Kennel OS','/kennel-os.html']
     },
     systems: {
-      letter:'E', name:'Run it like a business', sub:'systems, less chaos',
+      letter:'', hidden:true, name:'Run it like a business', sub:'systems, less chaos',
       intro:'If it only lives in your head, it breaks the week you get busy.',
       steps:[
         '<b>Write down your process for one area this month:</b> whelping, sales, or go-home day.',
@@ -149,7 +150,7 @@
       res:['Kennel OS','Your dogs, litters, weights, health schedules and inquiries in one place.','See Kennel OS','/kennel-os.html']
     },
     first: {
-      letter:'F', name:'My first litter', sub:'start it right',
+      letter:'E', name:'My first litter', sub:'start it right',
       intro:'The breeders who do best start with the plan, not the puppies.',
       steps:[
         '<b>Health test both parents</b> before you plan the pairing.',
@@ -179,7 +180,7 @@
     document.title = 'Your 2027 goal: ' + g.name + ' · Breedwise';
     document.getElementById('result').hidden = false;
   } else {
-    var html = Object.keys(GOALS).map(function(k){
+    var html = Object.keys(GOALS).filter(function(k){ return !GOALS[k].hidden; }).map(function(k){
       var q = new URLSearchParams(utm); q.set('goal', k);
       var o = GOALS[k];
       return '<a href="?' + q.toString() + '"><span class="l">' + o.letter + '</span><span>' + o.name + ' &rarr;<small>' + o.sub + '</small></span></a>';
