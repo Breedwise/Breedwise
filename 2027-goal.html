@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your 2027 Goal · Breedwise</title>
+<meta name="description" content="Your first three steps toward your #1 breeding goal for 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --band:#111114; --card:#15151a; --card2:#1b1b21;
+    --ink:#f5f2ea; --mid:rgba(245,242,234,.74); --muted:rgba(245,242,234,.5); --line:rgba(245,242,234,.10);
+    --gold:#cdae72; --gold2:#dcc185; --gold-soft:rgba(205,174,114,.12); --gold-line:rgba(205,174,114,.28);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--mid);font-family:Poppins,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  header{padding:22px 0;border-bottom:1px solid var(--line)}
+  header img{height:28px;width:auto;display:block}
+  .eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 10px}
+  h1,h2{font-family:Anton,Impact,'Arial Black',sans-serif;text-transform:uppercase;color:var(--ink);font-weight:400;letter-spacing:.3px;margin:0}
+  h1{font-size:clamp(34px,8vw,52px);line-height:1.04}
+  h1 span,h2 span{color:var(--gold)}
+  h2{font-size:24px;line-height:1.15;margin:0 0 16px}
+  .hero{padding:44px 0 30px}
+  .hero p{margin:16px 0 0;font-size:17px}
+  .card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:28px 26px;margin:0 0 22px}
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px}
+  ol.steps li:last-child{padding-bottom:0}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#0a0a0a;font-family:Anton,Impact,sans-serif;font-size:15px;line-height:30px;text-align:center}
+  ol.steps b{color:var(--ink);font-weight:600}
+  .res{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:14px;padding:20px 22px;margin:0 0 22px}
+  .res p{margin:0;color:var(--ink);font-weight:500}
+  .res small{display:block;color:var(--muted);font-weight:400;font-size:13.5px}
+  .btn{display:inline-block;background:linear-gradient(135deg,#e2cb86,#c3a35c);color:#0a0a0a;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 26px;font-size:15.5px;white-space:nowrap}
+  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-line)}
+  .cta{text-align:center;padding:26px 0 10px}
+  .cta p{margin:0 0 16px}
+  .cta .note{font-size:13px;color:var(--muted);margin:12px 0 0}
+  .picker{display:grid;gap:10px}
+  .picker a{display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid rgba(205,174,114,.22);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:600}
+  .picker a:hover{border-color:var(--gold)}
+  .picker .l{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#0a0a0a;font-family:Anton,Impact,sans-serif;text-align:center;line-height:30px}
+  .picker small{display:block;color:var(--muted);font-weight:400;font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;font-size:12.5px;color:var(--muted);text-align:center}
+  footer a{color:var(--muted)}
+  [hidden]{display:none!important}
+  @media (max-width:520px){ .res{flex-direction:column;align-items:flex-start} .btn{white-space:normal;text-align:center} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="https://review.breedwise.io/"><img src="https://review.breedwise.io/breedwise-logo-white.png" alt="BREEDWISE" width="160" height="28"></a></div></header>
+
+<main class="wrap">
+  <!-- Shown when the link carries a known ?goal= -->
+  <section id="result" hidden>
+    <div class="hero">
+      <p class="eyebrow">Got it. Thanks for answering.</p>
+      <h1>Your 2027 goal: <span id="goalName"></span></h1>
+      <p id="goalIntro"></p>
+    </div>
+
+    <div class="card">
+      <h2>Your first <span>3 steps</span></h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+
+    <div class="res">
+      <p><span id="resTitle"></span><small id="resSub"></small></p>
+      <a class="btn ghost" id="resLink" href="#" target="_blank" rel="noopener"></a>
+    </div>
+
+    <div class="cta">
+      <p><b style="color:var(--ink)">Want help hitting it?</b> Our team works with ethical breeders on exactly this.</p>
+      <a class="btn" id="applyLink" href="https://form.typeform.com/to/iumRGKyr" target="_blank" rel="noopener">Apply for a strategy call &rarr;</a>
+      <p class="note">We review every application before we book a call, to make sure we can actually help.</p>
+    </div>
+  </section>
+
+  <!-- Shown when there's no goal in the link -->
+  <section id="pick" hidden>
+    <div class="hero">
+      <p class="eyebrow">1-click poll</p>
+      <h1>What&rsquo;s your <span>#1 goal</span> for 2027?</h1>
+      <p>Pick the one that matters most. You&rsquo;ll get the first three steps for it.</p>
+    </div>
+    <div class="picker" id="picker"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">&copy; <span id="yr">2026</span> Breedwise LLC &nbsp;&middot;&nbsp; <a href="/freecasestudy/privacy/">Privacy</a> &nbsp;&middot;&nbsp; <a href="/freecasestudy/terms/">Terms</a></div></footer>
+
+<script>
+(function(){
+  var GOALS = {
+    breedings: {
+      letter:'A', name:'Better breedings', sub:'healthier, better-planned litters',
+      intro:'Every other goal sits on top of this one. Great litters are planned long before the breeding.',
+      steps:[
+        '<b>Write down what you&rsquo;re breeding toward.</b> Two or three traits: temperament, structure, health. That&rsquo;s your standard.',
+        '<b>Check every planned pairing against both parents&rsquo; health testing</b> before you commit to it.',
+        '<b>Put each 2027 litter on the calendar</b> with its testing, timing and whelping prep.'
+      ],
+      res:['Breedwise Academy','Vet-backed breeding education, from pairing to go-home day.','See the Academy','/academy/']
+    },
+    waitlist: {
+      letter:'B', name:'A real waitlist', sub:'deposits before the litter is born',
+      intro:'A waitlist is deposits, not interest. &ldquo;Keep me posted&rdquo; doesn&rsquo;t count.',
+      steps:[
+        '<b>Set your deposit amount and policy in writing</b> before you announce your next litter.',
+        '<b>Announce the pairing early</b>, with the health testing on both parents front and center.',
+        '<b>Count only deposits.</b> Follow up with everyone else until you get a yes or a no.'
+      ],
+      res:['How one breeder filled a litter','A 7-minute case study.','Watch the case study','/freecasestudy/']
+    },
+    prices: {
+      letter:'C', name:'Higher prices', sub:'get paid what my program is worth',
+      intro:'Buyers don&rsquo;t pay for what you believe your dogs are worth. They pay for what they can see.',
+      steps:[
+        '<b>Work out what each litter actually costs you</b>, per puppy: testing, stud fee, vet, food, time.',
+        '<b>List three things you do that cheaper breeders don&rsquo;t.</b> Testing, your guarantee, how you raise them.',
+        '<b>Put that proof where buyers look:</b> your website, your posts, every inquiry reply.'
+      ],
+      res:['The Profitable Breeder Scorecard','See where your program is leaving money on the table.','Take the scorecard','/profitable-breeder-scorecard.html']
+    },
+    grow: {
+      letter:'D', name:'More puppies', sub:'grow to more litters, the right way',
+      intro:'More litters multiply whatever you already have, including what&rsquo;s broken. Grow the foundation first.',
+      steps:[
+        '<b>Fix your process before you add litters.</b> Whelping, puppy raising, sales, go-home day.',
+        '<b>Know your numbers per litter</b> so growth adds profit, not just work.',
+        '<b>Grow demand first.</b> More litters without a waitlist means more puppies waiting for homes.'
+      ],
+      res:['The Profitable Breeder Scorecard','Find out if your program is ready to grow.','Take the scorecard','/profitable-breeder-scorecard.html']
+    },
+    systems: {
+      letter:'E', name:'Run it like a business', sub:'systems, less chaos',
+      intro:'If it only lives in your head, it breaks the week you get busy.',
+      steps:[
+        '<b>Write down your process for one area this month:</b> whelping, sales, or go-home day.',
+        '<b>Get dogs, litters, weights and inquiries into one place</b>, not scattered across notebooks and DMs.',
+        '<b>Set reminders for health schedules</b> so nothing depends on your memory.'
+      ],
+      res:['Kennel OS','Your dogs, litters, weights, health schedules and inquiries in one place.','See Kennel OS','/kennel-os.html']
+    },
+    first: {
+      letter:'F', name:'My first litter', sub:'start it right',
+      intro:'The breeders who do best start with the plan, not the puppies.',
+      steps:[
+        '<b>Health test both parents</b> before you plan the pairing.',
+        '<b>Know what the litter will cost you</b> before you breed, so you can price it properly.',
+        '<b>Start showing up online now</b>, so buyers already know you when the puppies arrive.'
+      ],
+      res:['How one breeder filled a litter','A 7-minute case study.','Watch the case study','/freecasestudy/']
+    }
+  };
+
+  var p = new URLSearchParams(location.search);
+  var goal = (p.get('goal') || '').toLowerCase();
+  var utm = new URLSearchParams();
+  ['utm_source','utm_medium','utm_campaign'].forEach(function(k){ if (p.get(k)) utm.set(k, p.get(k)); });
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  var g = GOALS[goal];
+  if (g) {
+    document.getElementById('goalName').textContent = g.name;
+    document.getElementById('goalIntro').innerHTML = g.intro;
+    document.getElementById('steps').innerHTML = g.steps.map(function(s){ return '<li>' + s + '</li>'; }).join('');
+    document.getElementById('resTitle').textContent = g.res[0];
+    document.getElementById('resSub').textContent = g.res[1];
+    var rl = document.getElementById('resLink'); rl.textContent = g.res[2] + ' →'; rl.href = g.res[3];
+    var a = new URLSearchParams({ utm_source: utm.get('utm_source') || 'goal-page', utm_medium: utm.get('utm_medium') || 'web', utm_campaign: utm.get('utm_campaign') || '2027-goal-poll', utm_content: goal });
+    document.getElementById('applyLink').href = 'https://form.typeform.com/to/iumRGKyr?' + a.toString();
+    document.title = 'Your 2027 goal: ' + g.name + ' · Breedwise';
+    document.getElementById('result').hidden = false;
+  } else {
+    var html = Object.keys(GOALS).map(function(k){
+      var q = new URLSearchParams(utm); q.set('goal', k);
+      var o = GOALS[k];
+      return '<a href="?' + q.toString() + '"><span class="l">' + o.letter + '</span><span>' + o.name + ' &rarr;<small>' + o.sub + '</small></span></a>';
+    }).join('');
+    document.getElementById('picker').innerHTML = html;
+    document.getElementById('pick').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
