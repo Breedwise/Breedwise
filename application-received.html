@@ -43,7 +43,7 @@ fbq('init','1337266034525554');fbq('track','PageView');
   .rec{text-align:center;padding:56px 0 4px}
   .badge{width:74px;height:74px;margin:0 auto 22px;border-radius:50%;background:var(--gold-soft);border:1px solid var(--gold-line);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px -8px rgba(205,174,114,.5)}
   .badge svg{width:38px;height:38px;color:var(--gold)}
-  .rec h1{font-size:clamp(34px,6vw,64px)}
+  .rec h1{font-size:clamp(30px,8vw,64px)}
   .rec .lead{font-size:clamp(15px,2.2vw,18px);color:var(--mid);font-weight:300;max-width:48em;margin:18px auto 0}
   .rec .lead b{color:var(--ink);font-weight:600}
   .callout{display:inline-flex;align-items:center;gap:10px;margin:20px auto 0;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:40px;padding:10px 18px;color:var(--gold);font-size:13px;font-weight:600;line-height:1.4}
@@ -140,6 +140,22 @@ fbq('init','1337266034525554');fbq('track','PageView');
   footer .disc{max-width:760px;margin:0 auto 16px;font-size:10.5px;line-height:1.6;color:rgba(245,242,234,.38)}
   footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
   footer a:hover{color:var(--gold)}
+
+  /* ── mobile text & spacing polish ── */
+  @media(max-width:560px){
+    .wrap{padding:0 16px}
+    .rec{padding:32px 0 2px}
+    .badge{width:60px;height:60px;margin-bottom:16px}
+    .rec .lead{font-size:15px;margin-top:14px}
+    .callout{font-size:12.5px;padding:12px 15px;line-height:1.45}
+    .sec{margin:44px 0 0}
+    .sec-h{margin-bottom:20px}
+    .sec-h h2{font-size:clamp(22px,6vw,30px)}
+    .sec-h p{font-size:14px}
+    .vc{padding:16px 14px 18px}
+    .vc .vt{font-size:16px}
+    .vc .vd{font-size:12.5px}
+  }
 </style>
 </head>
 <body>
@@ -157,16 +173,26 @@ fbq('init','1337266034525554');fbq('track','PageView');
       <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg><span id="rec-callout">Your link to join is inside that email — if you don't see it in a few minutes, check your spam or promotions folder. Join from a quiet place with your camera on.</span></div>
     </section>
 
-    <!-- ══════ WATCH THE FREE CASE STUDY ══════ -->
+    <!-- ══════ WATCH BEFORE YOUR CALL — CASE STUDIES ══════ -->
     <section class="sec">
-      <div class="sec-h"><div class="eyebrow" id="wait-eyebrow">Before your call</div><h2 id="wait-h">Watch The Free Case Study Before Your Call</h2><p id="wait-p">See how ethical breeders turned unsold puppies into sold-out, profitable litters. Watching it before your call means we can skip the basics and get straight into your program.</p></div>
+      <div class="sec-h"><div class="eyebrow" id="wait-eyebrow">Before your call</div><h2 id="wait-h">Watch These Before Your Call</h2><p id="wait-p">Two short member case studies. Watching before your call means we can skip the basics and get straight into your program.</p></div>
       <div class="two">
         <div class="vc" id="case-study" style="scroll-margin-top:24px">
+          <div class="vh"><div class="vn">1</div><div><div class="vt">Judy — 2 Months With BreedWise</div><div class="vd">Her member story, in her own words.</div></div></div>
           <div class="video16"><div class="ratio">
             <video id="v1" controls playsinline preload="metadata" poster="videos/judy-boss-story.jpg?v=5">
               <source src="videos/judy-boss-story.mp4?v=5" type="video/mp4">
             </video>
             <button class="playbtn" type="button" data-for="v1" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
+          </div></div>
+        </div>
+        <div class="vc">
+          <div class="vh"><div class="vn">2</div><div><div class="vt">Cathy Sjuve — Shoebox Doxies</div><div class="vd">A dachshund breeder's case study, in her own words.</div></div></div>
+          <div class="video16"><div class="ratio">
+            <video id="v2" controls playsinline preload="metadata" poster="videos/cathy-story.jpg">
+              <source src="videos/cathy-story.mp4" type="video/mp4">
+            </video>
+            <button class="playbtn" type="button" data-for="v2" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
           </div></div>
         </div>
       </div>
@@ -255,8 +281,8 @@ fbq('init','1337266034525554');fbq('track','PageView');
       set('rec-lead', "<b>You're all set.</b> <b>Check your email now</b> — your confirmation, calendar invite, and the link to join your call are on their way. Add it to your calendar so you don't miss it.");
       set('rec-callout', "Your link to join is inside that email — if you don't see it in a few minutes, check your spam or promotions folder. Join from a quiet place with your camera on.");
       set('wait-eyebrow', 'Before your call');
-      set('wait-h', 'Watch The Free Case Study Before Your Call');
-      set('wait-p', 'See how ethical breeders turned unsold puppies into sold-out, profitable litters. Watching it before your call means we can skip the basics and get straight into your program.');
+      set('wait-h', 'Watch These Before Your Call');
+      set('wait-p', 'Two short member case studies. Watching before your call means we can skip the basics and get straight into your program.');
     }
     // Branded play button over each video: hide on play, restore on pause/end.
     document.querySelectorAll('.playbtn[data-for]').forEach(function(b){
