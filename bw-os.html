@@ -341,6 +341,7 @@
 .chip.sess      {border-left-color:var(--green);  background:var(--green-s)}
 .chip.rhythm    {border-left-color:var(--line2);background:transparent;border-left-style:dashed}
 .chip.rhythm .cw{font-weight:400;color:var(--muted)}
+.chip .rp{font-style:normal;opacity:.7;margin-right:3px;font-size:10px}
 .chip[class*="t-"]{cursor:pointer}
 .chip[class*="t-"]:hover{filter:brightness(1.25)}
 .calmore{font-size:10.5px;color:var(--muted);padding-left:3px}
@@ -350,6 +351,7 @@
 .callegend .sw{width:11px;height:11px;border-radius:3px;border-left:3px solid var(--muted);
   background:var(--card3);display:inline-block}
 .callegend .sw.t-launch{border-left-color:var(--gold);background:var(--gold-soft)}
+.callegend .rpk{font-style:normal;opacity:.7}
 .callegend .sw.t-webinar{border-left-color:#7aa7d9;background:rgba(122,167,217,.12)}
 .callegend .sw.t-content{border-left-color:var(--green);background:var(--green-s)}
 .callegend .sw.t-internal{border-left-color:var(--muted)}
@@ -561,7 +563,9 @@ function seed(){return {
   events:[]
  },
  boss:[],
- academy:[]
+ academy:[],
+ accelerator:[],
+ tpb:[]
 };}
 
 /* ---------- state ---------- */
@@ -761,17 +765,19 @@ var SECTIONS=[
  /* Clients & Members */
  {id:'boss',     g:'Clients',   n:'05', name:'B.O.S.S Clients',      q:'Delivery, activation and guarantee'},
  {id:'academy',  g:'Clients',   n:'06', name:'Academy Members',      q:'Pathway, attendance and upsell'},
+ {id:'accelerator',g:'Clients', n:'07', name:'Accelerator Clients',  q:'Closed offer we still owe'},
+ {id:'tpb',      g:'Clients',   n:'08', name:'TPB Members',          q:'Retention and ascension'},
  /* Company — numbers and plan */
- {id:'scorecard',g:'Company',   n:'07', name:'Company Scorecard',    q:'Are we hitting our numbers?'},
- {id:'goals',    g:'Company',   n:'08', name:'Goals & Priorities',   q:'What matters this quarter?'},
- {id:'projects', g:'Company',   n:'09', name:'Projects & Tasks',     q:'What needs to happen next?'},
- {id:'depts',    g:'Company',   n:'10', name:'Department Dashboards',q:'Performance by function'},
- {id:'finance',  g:'Company',   n:'11', name:'Finance & Performance',q:'The financial picture'},
+ {id:'scorecard',g:'Company',   n:'09', name:'Company Scorecard',    q:'Are we hitting our numbers?'},
+ {id:'goals',    g:'Company',   n:'10', name:'Goals & Priorities',   q:'What matters this quarter?'},
+ {id:'projects', g:'Company',   n:'11', name:'Projects & Tasks',     q:'What needs to happen next?'},
+ {id:'depts',    g:'Company',   n:'12', name:'Department Dashboards',q:'Performance by function'},
+ {id:'finance',  g:'Company',   n:'13', name:'Finance & Performance',q:'The financial picture'},
  /* Reference — read more than written */
- {id:'roles',    g:'Reference', n:'12', name:'Roles & Accountability',q:'Who owns what?'},
- {id:'people',   g:'Reference', n:'13', name:'People & Performance', q:'How each person is doing'},
- {id:'meetings', g:'Reference', n:'14', name:'Meetings & Reporting', q:'Our operating rhythm'},
- {id:'sops',     g:'Reference', n:'15', name:'SOPs & Resources',     q:'How we do the work'}
+ {id:'roles',    g:'Reference', n:'14', name:'Roles & Accountability',q:'Who owns what?'},
+ {id:'people',   g:'Reference', n:'15', name:'People & Performance', q:'How each person is doing'},
+ {id:'meetings', g:'Reference', n:'16', name:'Meetings & Reporting', q:'Our operating rhythm'},
+ {id:'sops',     g:'Reference', n:'17', name:'SOPs & Resources',     q:'How we do the work'}
 ];
 
 function build(keep){
@@ -786,6 +792,7 @@ function build(keep){
   SECTIONS.forEach(function(s){var p=el('div','panel');p.id='p-'+s.id;w.appendChild(p);});
   renderCommand();renderRoles();renderScorecard();renderDepts();renderGoals();renderProjects();renderSops();renderMeetings();renderFinance();renderPeople();
   renderEod();renderSales();renderCalendar();renderBoss();renderAcademy();
+  renderAccelerator();renderTpb();
   go(keep||'command');
 }
 function go(id){
@@ -1078,6 +1085,10 @@ var WHO_KEY='bw-os-who';
 function who(){try{return localStorage.getItem(WHO_KEY)||'';}catch(e){return '';}}
 function setWho(v){try{localStorage.setItem(WHO_KEY,v);}catch(e){}}
 function team(){return (DB.people||[]).map(function(p){return p&&p.name;}).filter(Boolean);}
+/* Vet core: advisers who get scheduled on the calendar but do not carry
+   a seat on the scorecard, so they live here rather than in DB.people. */
+var VETCORE=['David','Angela','Alex'];
+function schedulable(){var t=team();VETCORE.forEach(function(n){if(t.indexOf(n)<0)t.push(n);});return t;}
 function secH(t,extra){return el('div','sec-h','<h3>'+t+'</h3><span class="ln"></span>'+(extra||''));}
 function tile(label,val,sub,cls){return '<div class="tile"><div class="t">'+esc(label)+
   '</div><div class="v'+(cls?' '+cls:'')+'">'+esc(val)+'</div><div class="s">'+esc(sub||'')+'</div></div>';}
@@ -1116,21 +1127,26 @@ var EOD=[],EOD_LOADED=false;
    who is quiet, who is behind on money, who has not filed today. */
 function renderPulse(){
   var m=$('#pulse');if(!m)return;
-  var boss=notArch(DB.boss),acad=notArch(DB.academy);
+  var boss=notArch(DB.boss),acad=notArch(DB.academy),
+      acc=notArch(DB.accelerator),tpb=notArch(DB.tpb);
+  /* Every paying relationship, whichever offer it came in through —
+     a quiet Accelerator client costs the same as a quiet B.O.S.S. one. */
+  var all=boss.concat(acad).concat(acc).concat(tpb);
   var bossA=boss.filter(function(c){return (c.status||'Active')==='Active';}).length;
-  var atRisk=boss.concat(acad).filter(function(c){return c.risk==='At risk'||c.risk==='Watch';}).length;
-  var money=boss.concat(acad).filter(function(c){return c.payments==='Failed payment'||c.payments==='Behind';}).length;
-  var gtee=boss.concat(acad).filter(function(c){return c.guarantee==='Behind'||c.guarantee==='Claimed';}).length;
+  var atRisk=all.filter(function(c){return c.risk==='At risk'||c.risk==='Watch';}).length;
+  var money=all.filter(function(c){return c.payments==='Failed payment'||c.payments==='Behind';}).length;
+  var gtee=all.filter(function(c){return c.guarantee==='Behind'||c.guarantee==='Claimed';}).length;
   var today=ymd(),filed={};EOD.forEach(function(x){if(x&&x.date===today)filed[x.who]=1;});
   var missing=team().filter(function(n){return !filed[n];}).length;
   m.innerHTML=
     tile('B.O.S.S. capacity',bossA+' / 10','active clients',bossA>10?'':'gold')+
-    tile('Clients at risk',String(atRisk),'across B.O.S.S. and Academy',atRisk?'':'green')+
+    tile('Clients at risk',String(atRisk),'across all four programmes',atRisk?'':'green')+
     tile('Payment problems',String(money),'failed or behind',money?'':'green')+
     tile('Guarantee exposure',String(gtee),'behind or claimed',gtee?'':'green')+
     tile('EOD not filed',EOD_LOADED?String(missing):'\u2014','today, out of '+team().length+' people',(EOD_LOADED&&!missing)?'green':'')+
     tile('Academy members',String(acad.filter(function(x){return (x.status||'Active')==='Active';}).length),'currently active')+
-    tile('Upsell ready',String(acad.filter(function(x){return x.upsell==='Ready';}).length),'earned the B.O.S.S. conversation','gold')+
+    tile('TPB members',String(tpb.filter(function(x){return (x.status||'Active')==='Active';}).length),'low-ticket roster')+
+    tile('Upsell ready',String(acad.concat(tpb).filter(function(x){return x.upsell==='Ready';}).length),'Academy and B.O.S.S. conversations earned','gold')+
     tile('Open projects',String((DB.projects||[]).filter(function(x){return x.s!=='green';}).length),'not yet on track');
 }
 
@@ -1576,16 +1592,33 @@ function salesSetup(p){
    ══════════════════════════════════════════════════════════════════ */
 function renderCalendar(){
   var p=$('#p-calendar');if(!p)return;p.innerHTML='';
-  p.appendChild(el('p','intro','<b>One calendar for the company.</b> The weekly rhythm repeats on every matching day; dated events sit where you put them; strategy sessions booked on a client or member record show up here automatically — you never type them twice.'));
+  p.appendChild(el('p','intro','<b>One calendar for the company.</b> The weekly rhythm repeats on every matching day; events sit where you put them and can repeat weekly if you choose; strategy sessions booked on a client or member record show up here automatically — you never type them twice.'));
   var C=DB.calendar=DB.calendar||{rhythm:[],events:[]};
   var today=ymd();
+
+  /* A dated event may repeat. 'Weekly' means: this weekday, every week,
+     from its own date onward — entered once, never re-typed. */
+  function dOf(ds){var a=String(ds).split('-');
+    return new Date(+a[0],(+a[1])-1,+a[2]);}
+  function dowOf(ds){return dOf(ds).getDay();}
+  function isWeekly(e){return (e.rep||'Once')==='Weekly';}
+  function occursOn(e,dateStr,dow){
+    if(!e.date)return false;
+    return isWeekly(e) ? (dateStr>=e.date && dowOf(e.date)===dow) : (e.date===dateStr);}
+  function nextOcc(e,fromStr){
+    if(!e.date)return null;
+    if(!isWeekly(e))return e.date>=fromStr?e.date:null;
+    var d=dOf(e.date>fromStr?e.date:fromStr), want=dowOf(e.date);
+    for(var i=0;i<7;i++){if(d.getDay()===want)return ymd(d);d.setDate(d.getDate()+1);}
+    return null;}
 
   /* ── what the grid draws: real events, the repeating rhythm, and
         sessions that live on client/member records ──────────────── */
   var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   function sessionEntries(){
     var out=[];
-    [['boss','B.O.S.S.'],['academy','Academy']].forEach(function(src){
+    [['boss','B.O.S.S.'],['academy','Academy'],
+     ['accelerator','Accelerator'],['tpb','TPB']].forEach(function(src){
       notArch(DB[src[0]]).forEach(function(c){
         (c.sessions||[]).forEach(function(se){
           if(!se.date||se.status==='Cancelled')return;
@@ -1600,8 +1633,9 @@ function renderCalendar(){
   }
   function entriesFor(dateStr,dow){
     var out=[];
-    C.events.forEach(function(e,i){ if(e.date===dateStr)
-      out.push({kind:'event',type:e.type||'Other',what:e.what||'(untitled)',sub:e.who||'',idx:i}); });
+    C.events.forEach(function(e,i){ if(occursOn(e,dateStr,dow))
+      out.push({kind:'event',type:e.type||'Other',what:e.what||'(untitled)',
+                sub:e.who||'',rep:isWeekly(e),idx:i}); });
     sessionEntries().forEach(function(se){ if(se.date===dateStr)out.push(se); });
     C.rhythm.forEach(function(r){ if(r.day===DOW[dow])
       out.push({kind:'rhythm',what:r.what||'(untitled)',sub:(r.time||'')+(r.who?' · '+r.who:'')}); });
@@ -1649,7 +1683,7 @@ function renderCalendar(){
       var plus=el('button','calplus','+');plus.title='Add an event on this day';
       plus.addEventListener('click',function(ev){
         ev.stopPropagation();
-        C.events.push({date:ds,what:'',type:'Internal',who:'',notes:''});
+        C.events.push({date:ds,what:'',type:'Internal',rep:'Once',who:'',notes:''});
         save();renderCalendar();
         var rows=p.querySelectorAll('#calevents tbody tr');
         var r=rows[rows.length-1];
@@ -1665,8 +1699,8 @@ function renderCalendar(){
     shown.forEach(function(e,ci){
       var cls='chip '+(e.kind==='rhythm'?'rhythm':e.kind==='session'?'sess':('t-'+String(e.type||'Other').toLowerCase()));
       var c=el('div',cls);
-      c.innerHTML='<span class="cw">'+esc(e.what)+'</span>'+(e.sub?'<span class="cs">'+esc(e.sub)+'</span>':'');
-      c.title=e.what+(e.sub?' — '+e.sub:'')+(e.kind==='rhythm'?' (weekly)':e.kind==='session'?' (from a client record)':'');
+      c.innerHTML='<span class="cw">'+(e.rep?'<i class="rp">\u21bb</i>':'')+esc(e.what)+'</span>'+(e.sub?'<span class="cs">'+esc(e.sub)+'</span>':'');
+      c.title=e.what+(e.sub?' — '+e.sub:'')+(e.kind==='rhythm'?' (weekly rhythm)':e.kind==='session'?' (from a client record)':e.rep?' (repeats weekly)':' (one time)');
       if(e.kind==='event')(function(idx){c.addEventListener('click',function(){
         var rows=p.querySelectorAll('#calevents tbody tr');
         if(rows[idx]){rows[idx].scrollIntoView({block:'center'});
@@ -1696,17 +1730,19 @@ function renderCalendar(){
    '<span class="k"><i class="sw t-internal"></i>Internal</span>'+
    '<span class="k"><i class="sw t-deadline"></i>Deadline</span>'+
    '<span class="k"><i class="sw sess"></i>Strategy session (from a client record)</span>'+
-   '<span class="k"><i class="sw rhythm"></i>Weekly rhythm</span>';
+   '<span class="k"><i class="sw rhythm"></i>Weekly rhythm</span>'+
+   '<span class="k"><i class="rpk">\u21bb</i>Repeats weekly</span>';
   p.appendChild(lg);
 
   /* ── the numbers ──────────────────────────────────────────────── */
-  var soon=C.events.filter(function(e){return e.date&&e.date>=today;})
-                   .sort(function(a,b){return a.date<b.date?-1:1;});
+  var soon=C.events.map(function(e){var n=nextOcc(e,today);
+      return n?{date:n,what:e.what,rep:isWeekly(e)}:null;})
+    .filter(Boolean).sort(function(a,b){return a.date<b.date?-1:1;});
   var wk=soon.filter(function(e){return e.date<=ymd(new Date(Date.now()+6048e5));}).length;
   var sess=sessionEntries().filter(function(e){return e.date>=today;}).length;
   p.appendChild(el('div','tiles c3',
     tile('Next up',soon.length?(soon[0].what||'untitled'):'nothing scheduled',
-      soon.length?prettyDate(soon[0].date):'add an event with the + on any day','gold')+
+      soon.length?prettyDate(soon[0].date)+(soon[0].rep?' \u00b7 weekly':''):'add an event with the + on any day','gold')+
     tile('Next 7 days',String(wk),'dated events')+
     tile('Sessions ahead',String(sess),'booked on client and member records')));
 
@@ -1718,19 +1754,21 @@ function renderCalendar(){
     {k:'day',label:'Day',type:'select',opts:DOW,w:'130px'},
     {k:'time',label:'Time',w:'110px',ph:'9:00 AM CT'},
     {k:'what',label:'What'},
-    {k:'who',label:'Who runs it',type:'select',opts:[''].concat(team()),w:'160px'}
+    {k:'who',label:'Who runs it',type:'select',opts:[''].concat(schedulable()),w:'160px'}
   ],{day:'Monday',time:'',what:'',who:''},'Add a recurring block',function(){renderCalendar();});
   p.appendChild(c1);
 
-  p.appendChild(secH('Dated events'));
+  p.appendChild(secH('Events'));
+  p.appendChild(el('p','intro','Set <b>Repeats</b> to Weekly and the event comes back on that weekday every week from its date onward \u2014 you enter it once. Leave it on Once for a single dated thing.'));
   var c2=el('div');c2.id='calevents';
   tableEditor(c2,C.events,[
     {k:'date',label:'Date',w:'130px',ph:'YYYY-MM-DD'},
     {k:'what',label:'What'},
     {k:'type',label:'Type',type:'select',opts:['Launch','Webinar','Content','Internal','Travel','Deadline','Other'],w:'140px'},
-    {k:'who',label:'Owner',type:'select',opts:[''].concat(team()),w:'150px'},
+    {k:'rep',label:'Repeats',type:'select',opts:['Once','Weekly'],w:'110px'},
+    {k:'who',label:'Owner',type:'select',opts:[''].concat(schedulable()),w:'150px'},
     {k:'notes',label:'Notes',type:'area'}
-  ],{date:today,what:'',type:'Internal',who:'',notes:''},'Add an event',function(){renderCalendar();});
+  ],{date:today,what:'',type:'Internal',rep:'Once',who:'',notes:''},'Add an event',function(){renderCalendar();});
   p.appendChild(c2);
 }
 
@@ -1858,6 +1896,11 @@ var ACTIVATION_7=['Agreement signed','Payment cleared','Onboarding form returned
    somewhere real to land instead of being approximated. */
 var ACTIVATION_ACADEMY=['Agreement signed','Payment cleared','Onboarding form returned',
   'Assessment completed','Focus plan built','First session attended','First action completed'];
+/* A $97/mo member is not onboarded, they are activated — a shorter list,
+   because asking a low-ticket member for seven things is how they churn. */
+var ACTIVATION_TPB=['Payment cleared','Joined the community','Profile completed',
+  'First training watched','First action completed'];
+var TPB_PRICE=97;
 
 function clientBody(bd,rec,opts){
   /* The name had no input at all — it only ever rendered in the card
@@ -1888,7 +1931,7 @@ function clientBody(bd,rec,opts){
     {k:'payments',label:'Payments',type:'select',opts:['','Current','Failed payment','Behind','Paid in full']},
     {k:'agreement',label:'Agreement',type:'select',opts:['','Not sent','Sent','Signed']}
   ],'c3'));
-  bd.appendChild(fieldGrid(rec,[
+  if(opts.guarantee!==false)bd.appendChild(fieldGrid(rec,[
     {k:'guarantee',label:'Guarantee',type:'select',opts:['N/A','On track','Behind','Met','Claimed']},
     {k:'guaranteeNote',label:'Guarantee terms & exposure',ph:'What we promised, by when, and what it costs if claimed'}
   ],'c2'));
@@ -2227,6 +2270,91 @@ function renderAcademy(){
         {k:'upsellNote',label:'Why / what changed',ph:'What makes them ready — or what is missing'}
       ],'c2'));
       ascensionBox(bd,rec);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   07 · ACCELERATOR CLIENTS — a closed offer we are still delivering
+   ══════════════════════════════════════════════════════════════════ */
+function renderAccelerator(){
+  var p=$('#p-accelerator');if(!p)return;p.innerHTML='';
+  p.appendChild(el('p','intro','<b>A closed offer we still owe work on.</b> Accelerator came before B.O.S.S. and is no longer sold, but everyone still inside it was promised the same delivery. A retired programme is exactly where quiet churn and an unclaimed guarantee go unnoticed — so the roster lives here and keeps counting on the Command Center.'));
+  DB.accelerator=DB.accelerator||[];
+  var LIVE=notArch(DB.accelerator);
+  var A=LIVE.filter(function(c){return (c.status||'Active')==='Active';}).length;
+  var R=LIVE.filter(function(c){return c.risk==='At risk'||c.risk==='Watch';}).length;
+  var G=LIVE.filter(function(c){return c.guarantee==='Behind'||c.guarantee==='Claimed';}).length;
+  var F=LIVE.filter(function(c){return c.payments==='Failed payment'||c.payments==='Behind';}).length;
+  p.appendChild(el('div','tiles',
+    tile('Still in delivery',String(A),'owed work on a closed offer',A?'gold':'green')+
+    tile('At risk or watch',String(R),'quiet, behind, or struggling')+
+    tile('Guarantee exposure',String(G),'behind or claimed')+
+    tile('Payment problems',String(F),'failed or behind')));
+  if(!DB.accelerator.length)
+    p.appendChild(el('div','warn','<b>Nothing here yet.</b> Add the Accelerator clients still owed delivery. Until they are on a roster they are invisible beside B.O.S.S. and Academy — which is how a legacy guarantee gets claimed by surprise.'));
+
+  recordList(p,DB.accelerator,{
+    addLabel:'Add an Accelerator client',
+    after:function(){renderAccelerator();renderPulse();},
+    blank:function(){return {name:'',email:'',phone:'',joined:'',owner:'',status:'Active',risk:'OK',
+      terms:'',payments:'Current',agreement:'Signed',guarantee:'On track',guaranteeNote:'',
+      profile:'',assessment:'',pathway:'',notes:'',activation:{},deliverables:{},attendance:[],sessions:[]};},
+    meta:function(r){return [r.status||'Active',r.owner?'owner '+r.owner:'',r.joined?'joined '+r.joined:'',
+      'Accelerator · closed offer',
+      (r.risk&&r.risk!=='OK')?'⚠ '+r.risk:'',
+      (r.payments&&r.payments!=='Current'&&r.payments!=='Paid in full')?'⚠ '+r.payments:''
+      ].filter(Boolean).map(esc).join(' · ');},
+    body:function(bd,rec){clientBody(bd,rec,{termsPh:'What they originally paid — e.g. $8,000 paid in full',
+      activationLabel:'Onboarding (as it happened)',deliverables:true,attendance:true});}
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   08 · THE PROFITABLE BREEDER — the low-ticket front door
+   ══════════════════════════════════════════════════════════════════ */
+function renderTpb(){
+  var p=$('#p-tpb');if(!p)return;p.innerHTML='';
+  p.appendChild(el('p','intro','<b>The front door.</b> TPB is the low-ticket membership, so the job is not high-touch delivery — it is retention and ascension. Volume hides individuals: nobody announces that they have stopped showing up, they just stop paying. Attendance is the early signal, and <b>Ready</b> marks the people who have earned the Academy conversation.'));
+  DB.tpb=DB.tpb||[];
+  var LIVE=notArch(DB.tpb);
+  var A=LIVE.filter(function(m){return (m.status||'Active')==='Active';}).length;
+  var R=LIVE.filter(function(m){return m.risk==='At risk'||m.risk==='Watch';}).length;
+  var U=LIVE.filter(function(m){return m.upsell==='Ready';}).length;
+  var F=LIVE.filter(function(m){return m.payments==='Failed payment'||m.payments==='Behind';}).length;
+  p.appendChild(el('div','tiles',
+    tile('Active members',String(A),'currently subscribed','gold')+
+    tile('Recurring revenue',A?('$'+(A*TPB_PRICE).toLocaleString('en-US')+'/mo'):'—',
+         'at $'+TPB_PRICE+' per active member')+
+    tile('At risk or watch',String(R),'absent or stalled')+
+    tile('Ready for Academy',String(U),'ascension earned',U?'gold':'')));
+  /* A failed card on a $97 subscription is the churn, not a precursor to it. */
+  if(F)p.appendChild(el('div','warn danger','<b>'+F+' payment '+(F===1?'problem':'problems')+'.</b> On a monthly membership a failed card <i>is</i> the cancellation. It is usually recoverable the same week and almost never recoverable a month later.'));
+  if(!DB.tpb.length)
+    p.appendChild(el('div','warn','<b>Nothing here yet.</b> Add members as they join, or keep only the ones worth watching — at this price the roster earns its keep through retention and ascension, not through a card per person.'));
+
+  recordList(p,DB.tpb,{
+    addLabel:'Add a TPB member',
+    after:function(){renderTpb();renderPulse();},
+    blank:function(){return {name:'',email:'',phone:'',joined:ymd(),owner:'',status:'Active',risk:'OK',
+      terms:'$'+TPB_PRICE+'/mo',payments:'Current',agreement:'N/A',
+      upsell:'Not yet',upsellNote:'',profile:'',assessment:'',pathway:'',notes:'',
+      activation:{},attendance:[],sessions:[]};},
+    meta:function(r){return [r.status||'Active',r.owner?'owner '+r.owner:'',r.joined?'joined '+r.joined:'',
+      r.upsell==='Ready'?'★ ready for Academy':'',
+      r.upsell==='Converted'?'→ Academy':'',
+      (r.risk&&r.risk!=='OK')?'⚠ '+r.risk:'',
+      (r.payments&&r.payments!=='Current'&&r.payments!=='Paid in full')?'⚠ '+r.payments:''
+      ].filter(Boolean).map(esc).join(' · ');},
+    body:function(bd,rec){
+      clientBody(bd,rec,{termsPh:'e.g. $'+TPB_PRICE+'/mo',
+        activationLabel:'First 7 days (activation window)',activation:ACTIVATION_TPB,
+        deliverables:false,attendance:true,guarantee:false});
+      bd.appendChild(el('div','subh','Ascension to Academy'));
+      bd.appendChild(fieldGrid(rec,[
+        {k:'upsell',label:'Upsell opportunity',type:'select',opts:['Not yet','Watching','Ready','Offered','Converted','No']},
+        {k:'upsellNote',label:'Why / what changed',ph:'What makes them ready — or what is missing'}
+      ],'c2'));
     }
   });
 }
