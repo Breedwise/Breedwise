@@ -677,7 +677,12 @@ var TABS=[['','home','Home'],['dogs','dog','Dogs'],['money','dollar','Money'],['
 
 function renderNav(){
   var cur=route().view,h='',nav=NAV.slice();
-  if(S.isAdmin)nav=nav.concat([{g:'Breedwise',items:[['admin','spark','White-label Admin']]}]);
+  if(S.isAdmin){
+    var bw=[['admin','spark','White-label Admin']];
+    /* Only once the analyzer column exists. Before the migration there
+       is nothing to set thresholds on. */
+    if(TIMING)bw.push(['analyzers','spark','Analyzer Thresholds']);
+    nav=nav.concat([{g:'Breedwise',items:bw}]);}
   nav.forEach(function(grp){
     h+='<div class="navgroup">'+esc(grp.g)+'</div>';
     grp.items.forEach(function(it){
@@ -2979,6 +2984,7 @@ async function render(){
     if(r.view==='program')return await programView();
     if(r.view==='settings')return await settingsView();
     if(r.view==='admin')return S.isAdmin?await adminView():go('');
+    if(r.view==='analyzers')return S.isAdmin?await analyzersView():go('');
     if(r.view==='calendar')return await calendarView();
     if(RES[r.view])return await listView(r.view);
     go('');
@@ -3154,6 +3160,99 @@ function progRead(x){
   if(p.fertile_high!=null&&ng<Number(p.fertile_high))
     return {t:'Fertile period',s:'Typical breeding window'};
   return {t:'Past peak',s:'Beyond the usual window for this analyzer'};}
+
+/* Where the thresholds come from.
+   progRead refuses to interpret an analyzer whose ovulation value is
+   null: the draw is shown and the app says the timing was not applied.
+   That silence is deliberate, so the only honest way to fill these in
+   is a vet typing them, with the source recorded next to them. */
+async function analyzersView(){
+  var v=el('view');
+  v.innerHTML='<div class="loading">Loading analyzers…</div>';
+  var r=await sb.from('kos_assay_profiles').select('*').order('assay',{ascending:true});
+  if(r.error){
+    v.innerHTML='<div class="empty"><b>Could not load analyzers</b>'+esc(r.error.message)+'</div>';return;}
+  var rows=r.data||[],done=0;
+  rows.forEach(function(p){if(p.ovulation!=null)done++;});
+
+  /* The order progRead walks them in. Labelled by what the number means
+     rather than by the column it lives in. */
+  var F=[['baseline_max','Baseline below'],['lh_low','LH surge from'],
+         ['lh_high','LH surge to'],['ovulation','Ovulation at'],
+         ['fertile_low','Fertile from'],['fertile_high','Fertile to']];
+  function lbl(k){for(var i=0;i<F.length;i++)if(F[i][0]===k)return F[i][1];return k;}
+
+  v.innerHTML='<div class="view-head"><h2>Analyzer Thresholds</h2><p>'+
+      done+' of '+rows.length+' analyzers can be interpreted</p></div>'+
+    '<div class="cwarn"><i>⚠</i><span><b>A vet sets these, not a developer.</b> '+
+      'Progesterone does not read the same on every machine, so a threshold applied to the '+
+      'wrong analyzer is a guess dressed as advice. An analyzer left blank is never '+
+      'interpreted — the draw is shown and the app says so. That is the safe state, and '+
+      'it beats a number nobody can vouch for.</span></div>'+
+    rows.map(function(p,ix){
+      var on=p.ovulation!=null;
+      return '<div class="card"><div class="card-h"><h3>'+esc(p.label||p.assay)+'</h3>'+
+        '<span class="pill '+(on?'good':'warn')+'">'+(on?'in use':'not interpreted')+'</span></div>'+
+        '<div class="f2">'+F.map(function(f){
+          return '<div class="field"><label>'+esc(f[1])+' (ng/mL)</label>'+
+            '<input type="number" step="0.01" min="0" id="i'+ix+'-'+f[0]+'" value="'+
+            (p[f[0]]!=null?esc(String(Number(p[f[0]]))):'')+'"></div>';}).join('')+'</div>'+
+        '<div class="field"><label>Source — who supplied these</label>'+
+          '<input id="s'+ix+'" placeholder="Dr. Dave, Dec 2026" value="'+esc(p.source||'')+'"></div>'+
+        '<div style="display:flex;gap:8px;margin-top:2px">'+
+          '<button class="btn" data-save="'+ix+'">Save thresholds</button>'+
+          (on?'<button class="btn ghost" data-clear="'+ix+'">Clear</button>':'')+'</div>'+
+        '<div class="err" id="e'+ix+'"></div></div>';}).join('')+
+    '<div class="ld-s" style="margin-top:12px">Thresholds are ng/mL. A draw recorded in '+
+      'nmol/L is converted before it is compared, so these are entered once, in ng/mL.</div>';
+
+  function rd(ix,k){
+    var e=el('i'+ix+'-'+k);if(!e)return null;
+    var t=String(e.value).replace(/^\s+|\s+$/g,'');
+    return t===''?null:Number(t);}
+
+  async function persist(ix,body,msg){
+    var a=rows[ix].assay,e=el('e'+ix);
+    var u=await sb.from('kos_assay_profiles').update(body).eq('assay',a);
+    if(u.error){e.textContent=u.error.message;return false;}
+    /* Refresh the cache the rest of the session reads thresholds from,
+       so a breeding opened next interprets with the new numbers. */
+    var pr=await sb.from('kos_assay_profiles').select('*').eq('active',true);
+    ASSAYS=(pr&&pr.data)||[];
+    toast(msg);await analyzersView();return true;}
+
+  Array.prototype.forEach.call(v.querySelectorAll('[data-save]'),function(b){
+    b.onclick=async function(){
+      var ix=Number(b.getAttribute('data-save')),e=el('e'+ix),o={},blank=0,i;
+      e.textContent='';
+      for(i=0;i<F.length;i++){o[F[i][0]]=rd(ix,F[i][0]);if(o[F[i][0]]===null)blank++;}
+      if(blank===F.length){e.textContent='Nothing entered yet.';return;}
+      if(blank){e.textContent='All six are needed — a half-filled profile would interpret '+
+        'some draws and quietly skip others.';return;}
+      for(i=0;i<F.length;i++)if(!(o[F[i][0]]>0)){
+        e.textContent=lbl(F[i][0])+' must be a number above zero.';return;}
+      /* progRead walks the bands in order, so two equal bounds leave a
+         band unreachable and a reversed pair reads the wrong window. */
+      var asc=[['baseline_max','lh_low'],['lh_low','lh_high'],
+               ['lh_high','fertile_low'],['fertile_low','fertile_high']];
+      for(i=0;i<asc.length;i++)if(!(o[asc[i][0]]<o[asc[i][1]])){
+        e.textContent=lbl(asc[i][0])+' must be below '+lbl(asc[i][1])+'.';return;}
+      if(o.ovulation<o.lh_high||o.ovulation>o.fertile_low){
+        e.textContent='Ovulation at belongs between LH surge to and Fertile from.';return;}
+      var src=String(el('s'+ix).value).replace(/^\s+|\s+$/g,'');
+      if(!src){e.textContent='Record who supplied these. A threshold with nobody named '+
+        'against it cannot be checked later.';return;}
+      o.source=src;b.disabled=true;
+      if(!await persist(ix,o,'Saved — '+(rows[ix].label||rows[ix].assay)))b.disabled=false;};});
+
+  Array.prototype.forEach.call(v.querySelectorAll('[data-clear]'),function(b){
+    b.onclick=async function(){
+      var ix=Number(b.getAttribute('data-clear')),o={source:null};
+      F.forEach(function(f){o[f[0]]=null;});
+      b.disabled=true;
+      if(!await persist(ix,o,(rows[ix].label||rows[ix].assay)+' will no longer be interpreted'))
+        b.disabled=false;};});
+}
 
 function navAdd(group,item){
   for(var i=0;i<NAV.length;i++)if(NAV[i].g===group){
