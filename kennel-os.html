@@ -116,6 +116,10 @@ main{padding:18px 15px calc(112px + var(--safe-b));max-width:1080px;margin:0 aut
 .pill.bad{background:rgba(242,104,95,.12);color:var(--bad);border-color:rgba(242,104,95,.25)}
 .pill.acc{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
 .empty{text-align:center;padding:44px 18px;color:var(--muted);font-size:14px}
+.cwarn{display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(240,180,41,.3);border-left:3px solid var(--warn);border-radius:8px;background:rgba(240,180,41,.09);font-size:13px;line-height:1.45}
+.cwarn i{font-style:normal;flex:none;color:var(--warn)}
+.cwarn b{color:var(--warn);font-weight:650}
+.cwarn span{color:var(--mid)}
 .empty b{display:block;color:var(--mid);font-weight:600;font-size:15px;margin-bottom:5px}
 
 /* ─── controls ─── */
@@ -1640,10 +1644,21 @@ async function breedingView(id){
   var got=await Promise.all([
     sel('kos_progesterone').eq('breeding_id',id).order('drawn_on',{ascending:true}),
     sel('kos_health_events').eq('dog_id',B.dam_id||'00000000-0000-0000-0000-000000000000')
-      .order('due_on',{ascending:true})]);
+      .order('due_on',{ascending:true}),
+    /* One row per cycle whose draws came off more than one machine.
+       The definition lives in SQL (kos_cycle_assay_mix) so the app and
+       anything else asking the question give the same answer. */
+    TIMING?sel('kos_cycle_assay_mix').eq('breeding_id',id).maybeSingle()
+          :Promise.resolve({data:null})]);
   var draws=got[0].data||[];
+  var mix=(got[2]&&got[2].data)||null;
+  /* Before the analyzer column existed every draw was ng/mL and reading
+     x.value raw was correct. It is not any more: a nmol/L row has to be
+     charted on its converted value or the curve is wrong threefold. */
+  var pv=function(x){return TIMING?ngOf(x):Number(x.value);};
+  var pr=function(x){return TIMING?progRead(x):progNote(x.value);};
   var dam=dogName(B.dam_id)||'Dam TBD',sire=dogName(B.sire_id)||B.sire_external||'Stud TBD';
-  var dd=days(B.due_date),peak=Math.max.apply(null,draws.map(function(x){return Number(x.value);}).concat([10]));
+  var dd=days(B.due_date),peak=Math.max.apply(null,draws.map(function(x){return pv(x);}).concat([10]));
   var latest=draws.length?draws[draws.length-1]:null;
 
   v.innerHTML='<div class="view-head"><button class="mini" data-go="breedings">‹ All breedings</button>'+
@@ -1653,18 +1668,23 @@ async function breedingView(id){
       stat('Status',String(B.status||'—'),B.confirmed?'pregnancy confirmed':'not confirmed','')+
       stat('Due',B.due_date?fshort(B.due_date):'—',
         dd!=null&&dd>=0&&B.status!=='whelped'?'in '+dd+' days':(B.due_date?'passed':''),'')+
-      stat('Draws',String(draws.length),latest?'last '+Number(latest.value).toFixed(1)+' ng/mL':'none logged','')+
+      stat('Draws',String(draws.length),latest?'last '+pv(latest).toFixed(1)+' ng/mL':'none logged','')+
       stat('Stud fee',B.stud_fee?money(B.stud_fee):'—','','')+
     '</div>'+
     '<div class="card"><div class="card-h"><h3>Progesterone</h3>'+
       (canWrite()?'<button id="addProg">+ Log draw</button>':'')+'</div>'+
+      (mix?'<div class="cwarn"><i>\u26a0</i><span><b>Mixed analyzers \u2014 this is not one curve.</b> '+
+        esc(String(mix.draws))+' draws across '+esc(String(mix.analyzers_used))+' machines ('+
+        esc(mixWhich(mix.which))+'). Two analyzers disagree on the same sample, so a rise between '+
+        'draws from different ones may be the machine rather than the bitch. Compare within a '+
+        'single analyzer, and ask your vet before timing off this.</span></div>':'')+
       (draws.length?
         '<div class="bars">'+draws.map(function(x){
-          return '<div class="b"><i style="height:'+Math.max(3,Math.round(Number(x.value)/peak*100))+'%"></i>'+
+          return '<div class="b"><i style="height:'+Math.max(3,Math.round(pv(x)/peak*100))+'%"></i>'+
             '<span>'+esc(fshort(x.drawn_on))+'</span></div>';}).join('')+'</div>'+
         '<div class="rows" style="margin-top:8px">'+draws.slice().reverse().map(function(x){
-          var n=progNote(x.value);
-          return '<button class="row" data-prog="'+x.id+'"><span class="av">'+Number(x.value).toFixed(1)+'</span>'+
+          var n=pr(x);
+          return '<button class="row" data-prog="'+x.id+'"><span class="av">'+pv(x).toFixed(1)+'</span>'+
             '<span class="body"><span class="t">'+esc(n.t)+'</span><span class="s">'+esc(n.s)+'</span></span>'+
             '<span class="r">'+esc(fshort(x.drawn_on))+(x.drawn_at?'<small>'+esc(String(x.drawn_at).slice(0,5))+'</small>':'')+'</span></button>';
           }).join('')+'</div>'+
@@ -3105,6 +3125,11 @@ function assayProfile(a){
   return null;}
 function assayLabel(a){var p=assayProfile(a);return p?p.label:(a||'');}
 function assayOpts(){return ASSAYS.map(function(p){return [p.assay,p.label];});}
+/* "catalyst, vcheck" -> "IDEXX Catalyst (ProGest), Zoetis Vcheck" */
+function mixWhich(s){
+  return String(s||'').split(',').map(function(a){
+    a=a.replace(/^\s+|\s+$/g,'');
+    return a==='(unrecorded)'?'analyzer not recorded':(assayLabel(a)||a);}).join(', ');}
 
 /* ng/mL whatever was typed, mirroring the generated column so a row
    reads the same before and after it round-trips. */
