@@ -307,6 +307,16 @@ main{padding:18px 15px calc(112px + var(--safe-b));max-width:1080px;margin:0 aut
   body.anon{padding-left:0}
   body.anon .drawer{display:none}
 }
+/* ─── email panel (CRM 1:1 replies) ─── */
+.emdiv{border-top:1px solid var(--line);margin:20px 0 14px}
+.emhead{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.emnote{font-size:12px;color:var(--muted);margin-bottom:12px}
+.emnote b{color:var(--ink)}
+.emsend{display:flex;justify-content:flex-end;margin-top:4px}
+.emhist-h{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:18px 0 6px}
+.emrow{padding:9px 0;border-top:1px solid var(--line)}
+.emrow-t{font-size:14px;color:var(--ink);font-weight:600}
+.emrow-s{font-size:12px;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body class="anon">
@@ -1039,6 +1049,8 @@ function openForm(key,rec,opts){
       body+=fieldHTML(f,v);}
   });
   if(pending.length)body+='<div class="f2">'+pending.join('')+'</div>';
+  var _emailable=(!isNew&&(key==='contacts'||key==='leads')&&rec&&rec.email);
+  if(_emailable)body+='<div id="emailWrap"></div>';
 
   openSheet('<h3>'+(isNew?'New ':'Edit ')+esc(R.title.replace(/s$/,'').replace(' & Contacts','').replace(' & Sales',''))+'</h3>'+
     '<div class="sub">'+esc(R.sub||'')+'</div>'+body+'<div class="err" id="fErr"></div>'+
@@ -1068,6 +1080,74 @@ function openForm(key,rec,opts){
       closeSheet();toast(isNew?'Created':'Saved');await refreshCaches();render();
     }catch(e){this.disabled=false;el('fErr').textContent=e.message||'Could not save';}
   };
+  if(_emailable)mountEmailPanel(key,rec);
+}
+
+/* ─── 1:1 email to a contact / lead, straight from the OS ─────────
+   Dormant until kos_messages exists (capability probe). Sends through
+   the kennel-os-api edge function with the member's session token; the
+   function enforces role + recipient and logs to kos_messages. */
+var _emCap=null;
+async function emailCap(){
+  if(_emCap!==null)return _emCap;
+  try{var r=await sb.from('kos_messages').select('id').limit(1);_emCap=!r.error;}
+  catch(e){_emCap=false;}
+  return _emCap;
+}
+async function mountEmailPanel(key,rec){
+  var wrap=el('emailWrap');if(!wrap)return;
+  if(!(await emailCap()))return;            // feature not installed on this project → stay dormant
+  if(!el('emailWrap'))return;               // sheet closed while probing
+  var to=rec.email,name=rec.name||'';
+  var subj=(key==='leads'&&rec.interest)?('Re: '+rec.interest)
+    :('A note from '+((S.kennel&&S.kennel.name)?S.kennel.name:'our kennel'));
+  wrap.innerHTML=
+    '<div class="emdiv"></div>'+
+    '<div class="emhead">Email '+esc(name||to)+'</div>'+
+    '<div class="emnote">Goes to <b>'+esc(to)+'</b> from your kennel. Replies come straight to you.</div>'+
+    '<div class="field"><label>Subject</label><input id="emSubj" type="text" value="'+esc(subj)+'"></div>'+
+    '<div class="field"><label>Message</label><textarea id="emBody" rows="5" placeholder="Write your message…"></textarea></div>'+
+    '<div class="err" id="emErr"></div>'+
+    '<div class="emsend"><button class="btn" id="emSend">Send email</button></div>'+
+    '<div id="emHist"></div>';
+  el('emSend').onclick=async function(){
+    var subject=(el('emSubj').value||'').trim(),bodyv=(el('emBody').value||'').trim();
+    el('emErr').textContent='';
+    if(!subject){el('emErr').textContent='Add a subject.';return;}
+    if(!bodyv){el('emErr').textContent='Write a message.';return;}
+    var btn=this;btn.disabled=true;btn.textContent='Sending…';
+    try{
+      var ses=await sb.auth.getSession();
+      var tok=ses.data&&ses.data.session?ses.data.session.access_token:'';
+      var payload={kennel_id:K(),subject:subject,body:bodyv};
+      if(key==='contacts')payload.contact_id=rec.id;else payload.lead_id=rec.id;
+      var r=await fetch(SUPABASE_URL+'/functions/v1/kennel-os-api?op=send-email',{
+        method:'POST',
+        headers:{'content-type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+tok},
+        body:JSON.stringify(payload)});
+      var d={};try{d=await r.json();}catch(e){}
+      if(!r.ok||!d.ok){el('emErr').textContent=(d&&d.error)||'Could not send.';btn.disabled=false;btn.textContent='Send email';return;}
+      toast('Email sent');if(el('emBody'))el('emBody').value='';
+      btn.disabled=false;btn.textContent='Send email';
+      loadEmailHist(key,rec.id);
+    }catch(e){el('emErr').textContent=e.message||'Could not send.';btn.disabled=false;btn.textContent='Send email';}
+  };
+  loadEmailHist(key,rec.id);
+}
+async function loadEmailHist(key,id){
+  var box=el('emHist');if(!box)return;
+  var col=key==='contacts'?'contact_id':'lead_id';
+  var r=await sb.from('kos_messages').select('subject,status,created_at,sent_by_email')
+    .eq(col,id).order('created_at',{ascending:false}).limit(20);
+  if(!el('emHist'))return;
+  var rows=(r&&r.data)||[];
+  if(!rows.length){box.innerHTML='<div class="emhist-h">Sent history</div><div class="emnote" style="margin-top:0">No emails sent yet.</div>';return;}
+  box.innerHTML='<div class="emhist-h">Sent history</div>'+rows.map(function(m){
+    var bad=m.status==='failed';
+    return '<div class="emrow"><div class="emrow-t">'+esc(m.subject)+'</div>'+
+      '<div class="emrow-s">'+esc(fshort(m.created_at))+(bad?' · <span style="color:var(--bad,#d9534f)">failed</span>':' · sent')+
+      (m.sent_by_email?(' · '+esc(m.sent_by_email)):'')+'</div></div>';
+  }).join('');
 }
 
 /* ─── generic list view ────────────────────────────────────────── */
