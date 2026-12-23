@@ -102,8 +102,10 @@ fbq('init','1337266034525554');fbq('track','PageView');
   /* outcomes */
   .outs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
   @media(max-width:640px){.outs{grid-template-columns:1fr}}
-  .out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 24px 22px;position:relative;transition:var(--ease)}
+  .out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;position:relative;transition:var(--ease)}
   .out:hover{border-color:var(--gold-line)}
+  .out .shotimg{width:100%;aspect-ratio:1040/300;object-fit:cover;object-position:top center;display:block;border-bottom:1px solid var(--line);background:#0e0e12}
+  .out .body{padding:22px 24px}
   .out .num{width:40px;height:40px;border-radius:50%;background:var(--gold-soft);border:1px solid var(--gold-line);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:var(--gold);margin-bottom:14px}
   .out h3{font-family:var(--body);font-weight:700;font-size:16.5px;color:var(--ink);margin-bottom:7px;line-height:1.3}
   .out p{font-size:13.8px;color:var(--mid);font-weight:300;line-height:1.55}
@@ -123,7 +125,8 @@ fbq('init','1337266034525554');fbq('track','PageView');
   .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
   .tcard .stars{color:var(--gold);font-size:13px;letter-spacing:2px;margin-bottom:10px}
   .tcard .quote{font-size:14.2px;color:var(--ink);font-weight:300;line-height:1.6;font-style:italic}
-  .tcard .who{margin-top:14px;font-size:12.5px;color:var(--gold);font-weight:600}
+  .tcard .who{display:flex;align-items:center;gap:11px;margin-top:16px;font-size:12.5px;color:var(--gold);font-weight:600}
+  .tcard .who img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--gold-line);flex:none}
 
   /* membership */
   .mcard{background:linear-gradient(180deg,var(--card),var(--card-2));border:1px solid var(--gold-line);border-radius:18px;padding:34px 26px;box-shadow:0 40px 90px -54px rgba(0,0,0,.9);max-width:620px;margin:0 auto;text-align:center}
@@ -232,10 +235,10 @@ fbq('init','1337266034525554');fbq('track','PageView');
     <section class="sec">
       <div class="sec-h"><div class="eyebrow">The four phases</div><h2>What You'll <span class="u">Build</span></h2></div>
       <div class="outs">
-        <div class="out"><div class="num">1</div><h3>Establish your financial targets</h3><p>Know exactly what your program needs to generate. Per-litter economics, your 2027 profit target, and the number of litters it takes — reverse-engineered into a quarterly roadmap, within responsible limits.</p><span class="deliv">2027 financial roadmap</span></div>
-        <div class="out"><div class="num">2</div><h3>Build your breeding calendar</h3><p>Map every planned pairing across the year — heat cycles, health testing, breeding dates, whelp and go-home windows — with the cash each one needs before a single puppy is placed.</p><span class="deliv">12-month breeding calendar</span></div>
-        <div class="out"><div class="num">3</div><h3>Optimize pricing &amp; positioning</h3><p>Set pricing that reflects the quality of your program and keeps it sustainable. Define your ideal buyer, what sets you apart, deposits and terms — and fix the weak point in your sales process.</p><span class="deliv">Pricing, positioning &amp; sales strategy</span></div>
-        <div class="out"><div class="num">4</div><h3>Build your demand system</h3><p>A repeatable way to attract qualified buyers before puppies are born. Channels, content pillars, an inquiry-to-placement process — reverse-engineered to a weekly number you can hit.</p><span class="deliv">2027 marketing &amp; buyer-acquisition plan</span></div>
+        <div class="out"><img class="shotimg" src="bpm-assets/phase-financial.jpg" alt="The Builder's financial phase computing revenue per litter, profit, litters needed and a quarterly roadmap" loading="lazy"><div class="body"><div class="num">1</div><h3>Establish your financial targets</h3><p>Know exactly what your program needs to generate. Per-litter economics, your 2027 profit target, and the number of litters it takes — reverse-engineered into a quarterly roadmap, within responsible limits.</p><span class="deliv">2027 financial roadmap</span></div></div>
+        <div class="out"><img class="shotimg" src="bpm-assets/phase-calendar.jpg" alt="The Builder's breeding-calendar phase with every planned pairing mapped across the year" loading="lazy"><div class="body"><div class="num">2</div><h3>Build your breeding calendar</h3><p>Map every planned pairing across the year — heat cycles, health testing, breeding dates, whelp and go-home windows — with the cash each one needs before a single puppy is placed.</p><span class="deliv">12-month breeding calendar</span></div></div>
+        <div class="out"><img class="shotimg" src="bpm-assets/phase-pricing.jpg" alt="The Builder's pricing phase defining the ideal buyer, what sets the program apart, and pricing structure" loading="lazy"><div class="body"><div class="num">3</div><h3>Optimize pricing &amp; positioning</h3><p>Set pricing that reflects the quality of your program and keeps it sustainable. Define your ideal buyer, what sets you apart, deposits and terms — and fix the weak point in your sales process.</p><span class="deliv">Pricing, positioning &amp; sales strategy</span></div></div>
+        <div class="out"><img class="shotimg" src="bpm-assets/phase-demand.jpg" alt="The Builder's demand phase selecting lead channels and content pillars" loading="lazy"><div class="body"><div class="num">4</div><h3>Build your demand system</h3><p>A repeatable way to attract qualified buyers before puppies are born. Channels, content pillars, an inquiry-to-placement process — reverse-engineered to a weekly number you can hit.</p><span class="deliv">2027 marketing &amp; buyer-acquisition plan</span></div></div>
       </div>
     </section>
 
@@ -272,9 +275,9 @@ fbq('init','1337266034525554');fbq('track','PageView');
     <section class="sec">
       <div class="sec-h"><div class="eyebrow">From breeders in the program</div><h2>What Members <span class="u">Say</span></h2></div>
       <div class="testi">
-        <div class="tcard"><div class="stars">★★★★★</div><div class="quote">"We've bred for over 7 years and knew we were undervaluing our program. Less than a month after joining, we sold a puppy for the highest price in our program's history."</div><div class="who">— Trina &amp; Dion · Breeding 7+ years</div></div>
-        <div class="tcard"><div class="stars">★★★★★</div><div class="quote">"I've bred for 7 years and never learned anything like what BreedWise offers. I started OFA testing, I'm improving my breed, and my clients are paying me three times more than I've ever charged."</div><div class="who">— Jasmin Garcia · Breeding 7 years</div></div>
-        <div class="tcard"><div class="stars">★★★★★</div><div class="quote">"Before BreedWise I was a complete mess with sales. After a few months I understand my market, how to position myself, and how to communicate my program's value in a way that converts."</div><div class="who">— Madison Gorruso · BreedWise member</div></div>
+        <div class="tcard"><div class="stars">★★★★★</div><div class="quote">"We've bred for over 7 years and knew we were undervaluing our program. Less than a month after joining, we sold a puppy for the highest price in our program's history."</div><div class="who"><img src="bpm-assets/rev-trina.jpg" alt="Trina" loading="lazy">— Trina &amp; Dion · Breeding 7+ years</div></div>
+        <div class="tcard"><div class="stars">★★★★★</div><div class="quote">"I've bred for 7 years and never learned anything like what BreedWise offers. I started OFA testing, I'm improving my breed, and my clients are paying me three times more than I've ever charged."</div><div class="who"><img src="bpm-assets/rev-jasmin.jpg" alt="Jasmin Garcia" loading="lazy">— Jasmin Garcia · Breeding 7 years</div></div>
+        <div class="tcard"><div class="stars">★★★★★</div><div class="quote">"Before BreedWise I was a complete mess with sales. After a few months I understand my market, how to position myself, and how to communicate my program's value in a way that converts."</div><div class="who"><img src="bpm-assets/rev-madison.jpg" alt="Madison Gorruso" loading="lazy">— Madison Gorruso · BreedWise member</div></div>
       </div>
       <p style="text-align:center;color:var(--muted);font-size:11.5px;margin-top:16px;max-width:40em;margin-left:auto;margin-right:auto">Testimonials are from real BreedWise members. Results are not typical and are not a guarantee of your results.</p>
     </section>
