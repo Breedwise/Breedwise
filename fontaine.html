@@ -63,6 +63,10 @@ fbq('init','1337266034525554');fbq('track','PageView');
   .media{margin:34px auto 0;max-width:720px;border-radius:18px;overflow:hidden;border:1px solid var(--gold-line);
     box-shadow:0 44px 100px -56px rgba(0,0,0,.95);position:relative;background:#0e0e12;aspect-ratio:16/9}
   .media img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;opacity:.94}
+  .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;background:#000}
+  .media[role=button]{cursor:pointer}
+  .media .play,.media .vgrad,.media .vcap{transition:opacity var(--ease)}
+  .media.playing .play,.media.playing .vgrad,.media.playing .vcap{opacity:0;pointer-events:none}
   .media .vgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.1),rgba(10,10,10,.68))}
   .media .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   .media .play span{width:76px;height:76px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;
@@ -155,12 +159,12 @@ fbq('init','1337266034525554');fbq('track','PageView');
     <h1>Better Breeding Begins With <span class="u">Better Science.</span></h1>
     <p class="sub">Learn directly from <b>Dr. Emmanuel Fontaine</b> and gain the knowledge to make more confident, science-backed decisions at every stage of your breeding program.</p>
 
-    <!-- VIDEO SLOT — replace this poster block with Emmanuel's 45–60s invitation video embed/MP4 -->
-    <div class="media" role="img" aria-label="Dr. Emmanuel Fontaine">
-      <img src="plb/fontaine-portrait.jpg" alt="Dr. Emmanuel Fontaine, DVM, MSc, PhD, Dipl. ECAR">
-      <div class="vgrad"></div>
-      <div class="play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>
-      <div class="vcap">A personal invitation from <b>Dr. Emmanuel Fontaine</b></div>
+    <!-- VSL — Dr. Fontaine's invitation. Click-to-play; progressive MP4 (faststart). -->
+    <div class="media" id="vslWrap" role="button" tabindex="0" aria-label="Play Dr. Emmanuel Fontaine's invitation video">
+      <video id="vsl" playsinline preload="none" poster="plb/fontaine-portrait.jpg" src="plb/emmanuel-vsl.mp4"></video>
+      <div class="vgrad" id="vslGrad"></div>
+      <div class="play" id="vslPlay"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>
+      <div class="vcap" id="vslCap">A personal invitation from <b>Dr. Emmanuel Fontaine</b></div>
     </div>
 
     <div class="punch">Live Webinars · Expert Q&amp;A · On-Demand Masterclasses</div>
@@ -307,6 +311,24 @@ fbq('init','1337266034525554');fbq('track','PageView');
 
      I look forward to seeing you inside.
      ════════════════════════════════════════════════════════════════════ -->
+
+<script>
+  /* VSL: click the poster to load + play Dr. Fontaine's invitation in place. */
+  (function(){
+    var wrap = document.getElementById('vslWrap'), v = document.getElementById('vsl');
+    if(!wrap || !v) return;
+    function play(){
+      wrap.classList.add('playing');
+      v.setAttribute('controls','controls');
+      wrap.style.cursor = 'default';
+      wrap.removeAttribute('role'); wrap.removeAttribute('tabindex');
+      v.play().catch(function(){});
+      if (window.fbq) fbq('trackCustom','VSLStart',{content_name:'Fontaine VSL'});
+    }
+    wrap.addEventListener('click', play, { once:true });
+    wrap.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); play(); } }, { once:true });
+  })();
+</script>
 
 </body>
 </html>
