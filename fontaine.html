@@ -1,299 +1,312 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dr. Emmanuel Fontaine — Breedwise Advisory Board</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn With Dr. Emmanuel Fontaine — Breedwise</title>
+<meta name="description" content="Learn directly from Dr. Emmanuel Fontaine (DVM, MSc, PhD, Dipl. ECAR). Live webinars, expert Q&A and on-demand masterclasses on canine reproduction, pregnancy, whelping and neonatal care — included with your $97/month Breedwise membership.">
 
-    :root {
-      --bg:       #0a0a0a;
-      --card:     #141414;
-      --border:   #2a2a2a;
-      --gold:     #c9a84c;
-      --white:    #f0ece4;
-      --muted:    #888888;
-      --dark-txt: #0a0a0a;
-    }
+<!-- ════════════════════════════════════════════════════════════════════
+     REUSABLE DR. EMMANUEL FONTAINE MASTERCLASS LANDING PAGE
+     Before publishing:
+     (1) Replace every JOIN_LINK (https://www.skool.com/theprofitablebreeder/about)
+         with Emmanuel's DESIGNATED Skool referral link once configured.
+     (2) Add Emmanuel's invitation VIDEO (45-60s) — swap the poster block
+         marked "VIDEO SLOT" for the embed/MP4. Script is at the
+         bottom of this file in a comment.
+     (3) Verify the specific WEBINAR + RECORDING entitlements included with
+         membership match the inclusions list before going live.
+     (4) Photo: plb/fontaine-portrait.jpg = Emmanuel's approved BreedWise headshot.
+     ════════════════════════════════════════════════════════════════════ -->
 
-    html, body {
-      min-height: 100vh;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 20px;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1337266034525554');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1337266034525554&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel -->
 
-    /* ── CARD ─────────────────────────────────────────── */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      max-width: 960px;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 0;
-    }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0a; --band:#111114; --card:#15151a; --card-2:#1b1b21; --line:rgba(245,242,234,.10);
+    --ink:#f5f2ea; --mid:rgba(245,242,234,.74); --muted:rgba(245,242,234,.50);
+    --gold:#cdae72; --gold-2:#dcc185; --gold-soft:rgba(205,174,114,.12); --gold-line:rgba(205,174,114,.28);
+    --grad:linear-gradient(135deg,#e2cb86,#c3a35c);
+    --display:'Anton',Impact,sans-serif; --body:'Poppins',-apple-system,BlinkMacSystemFont,sans-serif;
+    --ease:.2s cubic-bezier(.2,.7,.2,1);
+  }
+  html{scroll-behavior:smooth;color-scheme:dark}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(120% 60% at 50% -8%,rgba(205,174,114,.10),transparent 60%);min-height:100vh}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px}
+  h1,h2,.disp{font-family:var(--display);font-weight:400;letter-spacing:.005em;line-height:1.05;text-transform:uppercase}
+  .u{color:var(--gold)}
+  .eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
 
-    /* ── PHOTO COLUMN ─────────────────────────────────── */
-    .photo-col {
-      border-right: 1px solid var(--border);
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 40px 28px;
-    }
+  header{border-bottom:1px solid var(--line)}
+  .hd{max-width:1120px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;justify-content:center}
+  .logo img{height:32px;width:auto;display:block}
+  @media(max-width:520px){.logo img{height:27px}}
 
-    .photo-frame {
-      width: 200px;
-      height: 240px;
-      border: 1px solid var(--gold);
-      overflow: hidden;
-      flex-shrink: 0;
-      position: relative;
-      background: #1a1a1a;
-    }
+  /* HERO */
+  .hero{text-align:center;padding:46px 0 6px}
+  h1{font-size:clamp(17px,4.45vw,46px);margin:14px 0 0;width:min(98vw,1120px);position:relative;left:50%;transform:translateX(-50%);white-space:nowrap}
+  .sub{font-size:clamp(15px,2.3vw,18px);color:var(--mid);font-weight:300;max-width:40em;margin:20px auto 0}
+  .sub b{color:var(--ink);font-weight:600}
 
-    .photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-    }
+  /* VIDEO / POSTER */
+  .media{margin:34px auto 0;max-width:720px;border-radius:18px;overflow:hidden;border:1px solid var(--gold-line);
+    box-shadow:0 44px 100px -56px rgba(0,0,0,.95);position:relative;background:#0e0e12;aspect-ratio:16/9}
+  .media img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;opacity:.94}
+  .media .vgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.1),rgba(10,10,10,.68))}
+  .media .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .media .play span{width:76px;height:76px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 18px 44px -14px rgba(205,174,114,.7);transition:var(--ease)}
+  .media:hover .play span{transform:scale(1.05)}
+  .media .play svg{width:28px;height:28px;margin-left:4px;fill:#1a1206}
+  .media .vcap{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;text-align:center;font-size:12.5px;color:var(--ink);font-weight:500;letter-spacing:.02em}
+  .media .vcap b{color:var(--gold);font-weight:700}
 
-    /* Placeholder shown when no real photo is embedded */
-    .photo-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      background: #1a1a1a;
-    }
-    .photo-placeholder svg {
-      width: 56px;
-      height: 56px;
-      opacity: 0.25;
-    }
-    .photo-placeholder span {
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-      padding: 0 12px;
-    }
+  .punch{font-family:var(--display);text-transform:uppercase;color:var(--gold);font-size:clamp(12px,2.6vw,18px);letter-spacing:.02em;margin:26px auto 0;line-height:1.3}
 
-    /* ── CONTENT COLUMN ───────────────────────────────── */
-    .content-col {
-      padding: 44px 48px;
-    }
+  .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--grad);color:#1a1206;font-family:var(--body);font-weight:700;font-size:clamp(15px,2.2vw,16.5px);letter-spacing:.01em;border:none;cursor:pointer;padding:16px 32px;border-radius:44px;transition:transform var(--ease),filter var(--ease);box-shadow:0 16px 40px -14px rgba(205,174,114,.65);text-decoration:none;text-align:center;line-height:1.25}
+  .cta:hover{transform:translateY(-1px);filter:brightness(1.04)} .cta:active{transform:translateY(0)}
+  .cta.block{display:flex;width:100%;max-width:440px;margin:0 auto}
+  .cta-wrap{text-align:center;margin:22px 0 0}
+  .cta-sub{text-align:center;color:var(--muted);font-size:12px;margin-top:11px}
 
-    /* Header block */
-    .name {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 28px;
-      font-weight: 500;
-      color: var(--white);
-      line-height: 1.15;
-      margin-bottom: 8px;
-      letter-spacing: 0.01em;
-    }
+  .sec{margin:62px 0 0}
+  .sec-h{text-align:center;margin-bottom:26px}
+  .sec-h h2{font-size:clamp(24px,4.4vw,36px);margin-top:8px}
+  .lead{max-width:42em;margin:0 auto;text-align:center;color:var(--mid);font-weight:300;font-size:clamp(15px,2.1vw,17px);line-height:1.72}
+  .lead b{color:var(--ink);font-weight:600}
+  .lead + .lead{margin-top:16px}
 
-    .credentials {
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--gold);
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
+  /* access grid */
+  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:6px}
+  @media(max-width:720px){.feat{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.feat{grid-template-columns:1fr}}
+  .fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;transition:var(--ease)}
+  .fcard:hover{border-color:var(--gold-line);transform:translateY(-2px)}
+  .fcard .ic{width:34px;height:34px;color:var(--gold);margin-bottom:12px}
+  .fcard .ic svg{width:100%;height:100%;stroke:var(--gold);fill:none;stroke-width:1.6}
+  .fcard h3{font-family:var(--body);font-weight:700;font-size:15.5px;margin:0 0 6px;line-height:1.25;color:var(--ink)}
+  .fcard p{font-size:13.2px;color:var(--mid);font-weight:300;line-height:1.55}
 
-    .title {
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      margin-bottom: 20px;
-    }
+  /* positioning band */
+  .pband{background:linear-gradient(135deg,rgba(205,174,114,.16),rgba(195,163,92,.05));border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold-line);margin-top:62px;padding:42px 24px;text-align:center}
+  .pband .q{font-family:var(--display);text-transform:uppercase;font-size:clamp(15px,4.2vw,36px);line-height:1.12;color:var(--ink);margin:0 auto;white-space:nowrap}
+  .pband .q span{color:var(--gold)}
 
-    .rule {
-      width: 100%;
-      height: 1px;
-      background: var(--gold);
-      opacity: 0.25;
-      margin-bottom: 24px;
-    }
+  /* authority */
+  .auth{display:grid;grid-template-columns:250px 1fr;gap:30px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+  @media(max-width:640px){.auth{grid-template-columns:1fr;text-align:center}}
+  .auth .photo{aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--gold-line)}
+  .auth .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .auth h3{font-family:var(--body);font-weight:700;font-size:20px;margin-bottom:4px}
+  .auth .role{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.04em;margin-bottom:16px}
+  .auth .cred{list-style:none;display:grid;gap:10px;margin:0 0 16px;text-align:left}
+  @media(max-width:640px){.auth .cred{max-width:22em;margin-left:auto;margin-right:auto}}
+  .auth .cred li{position:relative;padding-left:26px;color:var(--mid);font-weight:300;font-size:14px;line-height:1.5}
+  .auth .cred li::before{content:"✓";position:absolute;left:0;top:0;color:var(--gold);font-weight:700}
+  .auth .cred li b{color:var(--ink);font-weight:600}
+  .auth .bio{color:var(--mid);font-weight:300;font-size:14px;line-height:1.65}
 
-    /* Bio */
-    .bio {
-      font-family: 'Inter', sans-serif;
-      font-size: 15px;
-      font-weight: 400;
-      color: var(--white);
-      line-height: 1.75;
-      margin-bottom: 28px;
-    }
+  /* membership */
+  .mcard{background:linear-gradient(180deg,var(--card),var(--card-2));border:1px solid var(--gold-line);border-radius:18px;padding:34px 26px;box-shadow:0 40px 90px -54px rgba(0,0,0,.9);max-width:600px;margin:0 auto;text-align:center}
+  .mcard .mt{font-family:var(--display);text-transform:uppercase;font-size:clamp(20px,3.6vw,28px);line-height:1.12;color:var(--ink)}
+  .mcard .ms{color:var(--mid);font-weight:300;font-size:14.5px;margin-top:10px}
+  .inc{list-style:none;max-width:30em;margin:22px auto 0;display:grid;gap:11px;text-align:left}
+  .inc li{position:relative;padding-left:30px;color:var(--ink);font-weight:400;font-size:14.5px;line-height:1.4}
+  .inc li::before{content:"✓";position:absolute;left:0;top:1px;color:var(--gold);font-weight:700}
+  .inc li b{color:var(--gold)}
+  .price{font-family:var(--display);font-size:clamp(46px,8vw,68px);color:var(--gold);line-height:1;margin-top:26px}
+  .price small{font-family:var(--body);font-size:16px;font-weight:600;color:var(--mid)}
 
-    .bio p + p {
-      margin-top: 16px;
-    }
+  /* final band */
+  .final{text-align:center;margin-top:64px}
+  .final h2{font-size:clamp(24px,4.4vw,36px)}
 
-    /* Credential badges */
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 28px;
-    }
+  .ph{max-width:620px;margin:16px auto 0;text-align:center;font-size:12px;color:#1a1206;background:var(--gold-2);border-radius:8px;padding:9px 14px;font-weight:600}
 
-    .badge {
-      display: inline-block;
-      background: var(--gold);
-      color: var(--dark-txt);
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 5px 14px;
-      border-radius: 100px;
-      white-space: nowrap;
-    }
-
-    /* CTA block */
-    .cta-rule {
-      width: 100%;
-      height: 1px;
-      background: var(--gold);
-      opacity: 0.2;
-      margin-bottom: 20px;
-    }
-
-    .cta-note {
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-bottom: 20px;
-    }
-
-    .cta-btn {
-      display: inline-block;
-      background: var(--gold);
-      color: var(--dark-txt);
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 12px 24px;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-
-    .cta-btn:hover { opacity: 0.88; }
-
-    /* ── RESPONSIVE ───────────────────────────────────── */
-    @media (max-width: 680px) {
-      html, body { padding: 24px 16px; align-items: flex-start; }
-
-      .card {
-        grid-template-columns: 1fr;
-      }
-
-      .photo-col {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        padding: 32px 24px;
-        justify-content: flex-start;
-        gap: 0;
-      }
-
-      .photo-frame {
-        width: 140px;
-        height: 170px;
-      }
-
-      .content-col {
-        padding: 32px 24px;
-      }
-
-      .name { font-size: 24px; }
-
-      .badges {
-        gap: 6px;
-      }
-
-      .badge {
-        font-size: 10px;
-        padding: 4px 11px;
-      }
-
-      .cta-btn {
-        width: 100%;
-        text-align: center;
-        display: block;
-      }
-    }
-  </style>
+  footer{margin-top:72px;border-top:1px solid var(--line);padding:30px 0 52px;text-align:center}
+  footer .fl{color:var(--muted);font-size:12px;line-height:1.7}
+  footer a{color:var(--gold);text-decoration:none}
+</style>
 </head>
 <body>
 
-  <div class="card">
+<header>
+  <div class="hd">
+    <span class="logo"><img src="breedwise-logo-white.png" alt="Breedwise"></span>
+  </div>
+</header>
 
-    <!-- ── PHOTO ── -->
-    <div class="photo-col">
-      <div class="photo-frame">
-        <img src="Fontaine.jpg" alt="Dr. Emmanuel Fontaine">
-      </div>
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">Breedwise · Learn With Dr. Emmanuel Fontaine</div>
+    <h1>Better Breeding Begins With <span class="u">Better Science.</span></h1>
+    <p class="sub">Learn directly from <b>Dr. Emmanuel Fontaine</b> and gain the knowledge to make more confident, science-backed decisions at every stage of your breeding program.</p>
+
+    <!-- VIDEO SLOT — replace this poster block with Emmanuel's 45–60s invitation video embed/MP4 -->
+    <div class="media" role="img" aria-label="Dr. Emmanuel Fontaine">
+      <img src="plb/fontaine-portrait.jpg" alt="Dr. Emmanuel Fontaine, DVM, MSc, PhD, Dipl. ECAR">
+      <div class="vgrad"></div>
+      <div class="play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>
+      <div class="vcap">A personal invitation from <b>Dr. Emmanuel Fontaine</b></div>
     </div>
 
-    <!-- ── CONTENT ── -->
-    <div class="content-col">
+    <div class="punch">Live Webinars · Expert Q&amp;A · On-Demand Masterclasses</div>
 
-      <p class="name">Dr. Emmanuel Fontaine</p>
-      <p class="credentials">DVM, MSc, PhD, DECAR</p>
-      <p class="title">Chief of Education — Breedwise</p>
+    <div class="cta-wrap">
+      <a class="cta" href="https://www.skool.com/theprofitablebreeder/about">Access the Webinars →</a>
+      <div class="cta-sub">Exclusively included with Breedwise membership.</div>
+    </div>
+  </section>
 
-      <div class="rule"></div>
+  <!-- GUESSWORK -->
+  <section class="sec">
+    <div class="sec-h"><div class="eyebrow">Why It Matters</div><h2>Your Dogs Deserve More Than Guesswork.</h2></div>
+    <p class="lead">Whether you're planning your next breeding, preparing for whelping, or caring for newborn puppies, <b>the decisions you make today matter.</b></p>
+    <p class="lead">Breedwise brings reproductive science directly to breeders through practical, evidence-based education that helps you understand not just <b>what</b> to do, but <b>why</b> it matters.</p>
+  </section>
 
-      <div class="bio">
-        <p>Dr. Emmanuel Fontaine holds a Doctor of Veterinary Medicine, a Master of Science in Reproductive Biology, a PhD in Veterinary Genetics, and the Diploma of the European College of Animal Reproduction — designating him among the continent's most rigorously credentialed specialists in canine reproductive medicine. His clinical and academic career has centered on reproductive genetics, breeding program architecture, and the formal translation of veterinary science into applied breeding standards. He is recognized as one of the leading specialists in his field across North America and Europe.</p>
-        <p>At Breedwise, Dr. Fontaine serves as Chief of Education and the veterinary architect of the Breedwise professional standard. He co-designed the multi-category certification framework that defines professional breeding at a clinical level — specifying the fertility protocols, genetic screening requirements, whelping standards, and neonatal care benchmarks that constitute a Breedwise-compliant program. Every Breedwise Standard Review is assessed against the criteria he established. His benchmark is the standard.</p>
-        <p>Dr. Fontaine's work bridges the gap between academic veterinary science and the reality of professional breeding practice. He has trained and influenced breeders, veterinary educators, and reproductive specialists across multiple countries. His involvement in Breedwise represents the first time a credential of this clinical caliber has been made systematically available to serious dog breeders outside of accredited veterinary institutions — bringing the rigor of European reproductive medicine directly to the programs that warrant it.</p>
+  <!-- ACCESS -->
+  <section class="sec">
+    <div class="sec-h"><div class="eyebrow">Inside The Membership</div><h2>What You'll Have Access To</h2></div>
+    <div class="feat">
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v7m0 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-5-5 3 3m7-3-3 3"/></svg></div>
+        <h3>Reproduction &amp; Fertility</h3>
+        <p>Understand reproductive timing, fertility and breeding management.</p>
       </div>
-
-      <div class="badges">
-        <span class="badge">Reproductive Genetics Specialist</span>
-        <span class="badge">Veterinary Curriculum Architect</span>
-        <span class="badge">Breedwise Certified Standard</span>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21c4-3 7-6.5 7-10a7 7 0 0 0-14 0c0 3.5 3 7 7 10Z"/><circle cx="12" cy="11" r="2.4"/></svg></div>
+        <h3>Pregnancy &amp; Whelping</h3>
+        <p>Better prepare for pregnancy, birth and potential complications.</p>
       </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 0 1 14 0v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M9 13h.01M15 13h.01M10.5 16.5a2 2 0 0 0 3 0"/></svg></div>
+        <h3>Neonatal Care</h3>
+        <p>Understand newborn development and common neonatal challenges.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 6-7 10-7 10Z"/></svg></div>
+        <h3>Nutrition &amp; Canine Health</h3>
+        <p>Explore the science behind healthier breeding programs.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 3Z"/><path d="M8 9h8M8 12h5"/></svg></div>
+        <h3>Live Educational Q&amp;A</h3>
+        <p>Learn directly from expert-led discussions and breeder questions.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M10 9.5v5l4-2.5z"/></svg></div>
+        <h3>Masterclass Library</h3>
+        <p>Revisit previous educational sessions at your convenience.</p>
+      </div>
+    </div>
+  </section>
 
-      <div class="cta-rule"></div>
+  <!-- POSITIONING -->
+</main>
+<section class="pband">
+  <div class="q">Learn From a Specialist. <span>Think Like a Better Breeder.</span></div>
+</section>
+<main class="wrap">
 
-      <p class="cta-note">The Breedwise Standard Review is assessed against the veterinary standard Dr. Fontaine helped design.</p>
+  <!-- AUTHORITY -->
+  <section class="sec">
+    <div class="auth">
+      <div class="photo"><img src="plb/fontaine-portrait.jpg" alt="Dr. Emmanuel Fontaine, DVM, MSc, PhD, Dipl. ECAR" style="object-position:50% 16%"></div>
+      <div>
+        <h3>Dr. Emmanuel Fontaine</h3>
+        <div class="role">DVM, MSc, PhD, Dipl. ECAR</div>
+        <ul class="cred">
+          <li><b>Board-certified</b> reproductive specialist.</li>
+          <li><b>Over two decades</b> of veterinary and scientific experience.</li>
+          <li><b>International</b> veterinary educator.</li>
+          <li><b>Published</b> scientific researcher.</li>
+        </ul>
+        <p class="bio">Dr. Fontaine bridges the gap between veterinary science and the everyday decisions responsible breeders face.</p>
+      </div>
+    </div>
+  </section>
 
-      <a class="cta-btn" href="https://breedwise.io/standard-review" target="_blank" rel="noopener">
-        Book Your Standard Review — $497
-      </a>
+  <!-- MEMBERSHIP -->
+  <section class="sec">
+    <div class="sec-h"><div class="eyebrow">One Membership. Continuous Improvement.</div></div>
+    <div class="mcard">
+      <div class="mt">Your Education Doesn't End With One Webinar.</div>
+      <div class="ms">Join Breedwise and gain ongoing access to:</div>
+      <ul class="inc">
+        <li>Dr. Fontaine's <b>live educational webinars</b></li>
+        <li><b>Masterclass recording library</b></li>
+        <li>Veterinary-led <b>scientific education</b></li>
+        <li><b>Business &amp; financial sustainability</b> training</li>
+        <li>The <b>90-Day Breedwise Blueprint</b></li>
+        <li><b>Breeding assessments</b> &amp; practical tools</li>
+        <li>A <b>private community</b> of responsible breeders</li>
+      </ul>
+      <div class="price">$97<small>/month</small></div>
+      <div class="cta-wrap">
+        <a class="cta block" href="https://www.skool.com/theprofitablebreeder/about">Join Breedwise &amp; Access the Webinars</a>
+        <div class="cta-sub">Cancel anytime · No separate webinar fee</div>
+      </div>
+    </div>
+  </section>
 
+  <!-- FINAL -->
+  <section class="final">
+    <div class="eyebrow">Breed With Purpose</div>
+    <h2>Make Decisions With Confidence.</h2>
+    <p class="lead" style="margin-top:18px">Join breeders who share your commitment to healthier dogs, responsible breeding, and continuous improvement.</p>
+    <div class="cta-wrap">
+      <a class="cta" href="https://www.skool.com/theprofitablebreeder/about">Explore Breedwise &amp; Get Access →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fl">
+      Educational content. Not a substitute for veterinary care.<br>
+      © Breedwise · Learn with Dr. Emmanuel Fontaine
     </div>
   </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EMMANUEL'S LANDING PAGE VIDEO SCRIPT  (45–60 seconds)
+     ────────────────────────────────────────────────────────────────────
+     If you've been following my content, you know how passionate I am about
+     helping breeders understand the science behind what they do.
+
+     But social media only allows me to go so deep.
+
+     That's why, through Breedwise, we're bringing you comprehensive
+     educational webinars, live discussions, and practical resources covering
+     canine reproduction, pregnancy, whelping, neonatal care, and so much more.
+
+     My objective is simple: to help you become a more knowledgeable and
+     confident breeder by making reproductive science accessible and practical.
+
+     Whether you've been breeding for two years or twenty, there's always
+     something new to learn.
+
+     If you're interested in taking your education further, click the button
+     below to explore Breedwise and access our webinars.
+
+     I look forward to seeing you inside.
+     ════════════════════════════════════════════════════════════════════ -->
 
 </body>
 </html>
