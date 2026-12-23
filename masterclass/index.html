@@ -41,7 +41,27 @@ fbq('init','1337266034525554');fbq('track','PageView');
   .nav-cta{font-family:var(--body);font-weight:600;font-size:12.5px;color:#1a1206;background:var(--grad);border:0;border-radius:40px;padding:11px 18px;cursor:pointer;transition:var(--ease);box-shadow:0 12px 30px -14px rgba(205,174,114,.7);text-decoration:none;display:inline-block}
   .nav-cta:hover{transform:translateY(-1px)}
 
-  .hero{text-align:center;padding:48px 0 8px}
+  .hero{text-align:center;padding:40px 0 8px}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:42px;align-items:center;text-align:left}
+  .hero-media{position:relative}
+  .hero-media img{width:100%;height:100%;max-height:540px;object-fit:cover;object-position:50% 18%;border-radius:20px;border:1px solid var(--gold-line);display:block;box-shadow:0 50px 100px -50px rgba(0,0,0,.95)}
+  .hero-media::after{content:"";position:absolute;inset:0;border-radius:20px;box-shadow:inset 0 -70px 80px -60px rgba(10,10,10,.85);pointer-events:none}
+  .hero-badge{position:absolute;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:9px;background:rgba(10,10,10,.66);backdrop-filter:blur(8px);border:1px solid var(--gold-line);border-radius:40px;padding:9px 15px;font-size:12px;font-weight:600;color:var(--ink)}
+  .hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(205,174,114,.6);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(205,174,114,.5)}70%{box-shadow:0 0 0 12px rgba(205,174,114,0)}100%{box-shadow:0 0 0 0 rgba(205,174,114,0)}}
+  .hero-copy h1{width:auto;left:auto;transform:none;text-align:left;margin:16px 0 0}
+  .hero-copy .sub{margin:20px 0 0;max-width:42em}
+  .hero-copy .punch{margin:18px 0 0;white-space:normal;text-align:left}
+  .hero-copy .cta-wrap{text-align:left;margin:28px 0 0}
+  @media(max-width:860px){
+    .hero-grid{grid-template-columns:1fr;text-align:center;gap:26px}
+    .hero-media{max-width:380px;margin:4px auto 0}
+    .hero-media img{max-height:440px}
+    .hero-copy h1{text-align:center}
+    .hero-copy .sub{margin:20px auto 0}
+    .hero-copy .punch{text-align:center;margin:18px auto 0}
+    .hero-copy .cta-wrap{text-align:center}
+  }
   h1{font-size:clamp(28px,4.6vw,50px);margin:14px 0 0;width:min(94vw,920px);position:relative;left:50%;transform:translateX(-50%);text-align:center}
   @media(max-width:640px){h1{line-height:1.08;font-size:clamp(26px,7vw,38px)}}
   .sub{font-size:clamp(15px,2.3vw,18px);color:var(--mid);font-weight:300;max-width:44em;margin:20px auto 0}
@@ -172,21 +192,28 @@ fbq('init','1337266034525554');fbq('track','PageView');
 
     <!-- HERO -->
     <section class="hero">
-      <div class="eyebrow">Live Implementation Workshop · January 7, 2027 · 7PM EST</div>
-      <h1>Build Your Entire 2027 <span class="u">Breeding Business Plan</span> in One Live Session.</h1>
-      <p class="sub">Know what you need to generate, when to plan your litters, how to price your puppies, and how to attract the right buyers — all before your next breeding. You'll work directly alongside <b>Austin Shanks</b> to build a personalized financial, breeding and marketing plan using <b>your program's actual numbers.</b></p>
-      <div class="punch">2 hours. 6 completed assets. 1 actionable plan for 2027.</div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Live Implementation Workshop · January 7, 2027 · 7PM EST</div>
+          <h1>Build Your Entire 2027 <span class="u">Breeding Business Plan</span> in One Live Session.</h1>
+          <p class="sub">Know what you need to generate, when to plan your litters, how to price your puppies, and how to attract the right buyers — all before your next breeding. You'll work directly alongside <b>Austin Shanks</b> to build a personalized financial, breeding and marketing plan using <b>your program's actual numbers.</b></p>
+          <div class="punch">2 hours. 6 completed assets. 1 actionable plan for 2027.</div>
+          <div class="cta-wrap">
+            <a class="cta" href="https://www.skool.com/theprofitablebreeder/about">Reserve My Seat →</a>
+            <div class="cta-sub">Included with your Breedwise membership.</div>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img src="bpm-assets/austin-hero.jpg" alt="Austin Shanks, founder of Breedwise, building a 2027 breeding business plan" fetchpriority="high">
+          <div class="hero-badge"><span class="dot"></span>Live · Jan 7 · with Austin</div>
+        </div>
+      </div>
 
       <div class="strip">
         <div class="cell"><div class="big">Jan 7, 2027</div><div class="lbl">Live, with Austin Shanks</div></div>
         <div class="cell"><div class="big">7:00 PM EST</div><div class="lbl">~2 hours · online</div></div>
         <div class="cell"><div class="big">6 Assets</div><div class="lbl">Built live, yours to keep</div></div>
         <div class="cell"><div class="big">Included</div><div class="lbl">With $97/mo membership</div></div>
-      </div>
-
-      <div class="cta-wrap">
-        <a class="cta" href="https://www.skool.com/theprofitablebreeder/about">Reserve My Seat →</a>
-        <div class="cta-sub">Included with your Breedwise membership.</div>
       </div>
     </section>
 
