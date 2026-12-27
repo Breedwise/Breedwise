@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{brand} — Heritage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F5F2EC; --paper:#FBF9F4; --limestone:#E4DDD0; --limestone-2:#DBD2C2;
+  --espresso:#241F1B; --ink:#3A332C; --green:#24392F; --brass:#A58B62; --mute:#8C8375;
+  --line:rgba(36,31,27,.16); --serif:'Fraunces',Georgia,serif; --sans:'Inter',sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1); --g:clamp(22px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ivory);color:var(--espresso);font-family:var(--sans);font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+.wrap{max-width:1300px;margin:0 auto;padding:0 var(--g)}
+.serif{font-family:var(--serif);font-weight:400}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;letter-spacing:-.01em}
+.d1{font-size:clamp(3.2rem,8vw,6.8rem);font-weight:300;line-height:.98}
+.d2{font-size:clamp(2.2rem,5vw,4rem);font-weight:300;line-height:1.04}
+.d3{font-size:clamp(1.6rem,2.8vw,2.3rem);font-weight:400}
+.lede{font-size:clamp(1.12rem,1.5vw,1.35rem);line-height:1.6;color:var(--ink);max-width:56ch}
+.label{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--brass)}
+.body{color:var(--ink);max-width:54ch}
+
+/* nav */
+header.nav{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:26px var(--g);transition:.5s var(--ease)}
+header.nav.scrolled{background:rgba(245,242,236,.93);backdrop-filter:blur(14px);padding-top:15px;padding-bottom:15px;box-shadow:0 1px 0 var(--line)}
+.brand{font-family:var(--serif);font-size:1.7rem;letter-spacing:.02em}
+.brand img{height:46px;transition:.4s}header.nav.scrolled .brand img{height:38px}
+.nav-links{display:flex;align-items:center;gap:clamp(18px,2.4vw,38px)}
+.nav-links a{font-size:14px;letter-spacing:.01em;opacity:.82;transition:.25s;font-family:var(--serif);font-size:1.05rem}
+.nav-links a:hover{opacity:1}
+.nav-cta{border:1px solid currentColor;padding:9px 20px;border-radius:999px;font-size:.95rem!important}
+.nav-cta:hover{background:var(--espresso);color:var(--ivory)}
+.burger{display:none;width:28px;height:15px;position:relative;background:none;border:0;cursor:pointer;z-index:41}
+.burger span{position:absolute;left:0;right:0;height:1.5px;background:currentColor}.burger span:first-child{top:0}.burger span:last-child{bottom:0}
+
+.sec{padding:clamp(72px,11vw,150px) 0}
+.rule{height:1px;background:var(--line);border:0}
+
+/* hero — asymmetric editorial */
+.hero{min-height:98svh;display:flex;align-items:center;padding-top:90px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:center;width:100%}
+.hero .kick{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--brass)}
+.hero h1{margin:22px 0 0}
+.hero .sub{margin-top:28px;font-size:clamp(1.1rem,1.5vw,1.35rem);color:var(--ink);max-width:40ch}
+.hero .acts{display:flex;gap:28px;align-items:center;margin-top:40px;flex-wrap:wrap}
+.hero-portrait{aspect-ratio:4/5;overflow:hidden;background:var(--limestone)}
+.hero-portrait img{width:100%;height:100%;object-fit:cover}
+.btn{display:inline-flex;align-items:center;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:16px 32px;border:1px solid var(--espresso);transition:.4s var(--ease);cursor:pointer;border-radius:999px}
+.btn.fill{background:var(--espresso);color:var(--ivory)}.btn.fill:hover{background:var(--green);border-color:var(--green)}
+.ulink{font-family:var(--serif);font-size:1.15rem;border-bottom:1px solid var(--brass);padding-bottom:4px;transition:.3s}.ulink:hover{color:var(--brass)}
+
+/* family letter */
+.letter{background:var(--limestone)}
+.letter-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,6vw,90px);align-items:center}
+.letter .note{font-family:var(--serif);font-weight:300;font-size:clamp(1.5rem,2.6vw,2.2rem);line-height:1.4;color:var(--espresso)}
+.letter .sign{font-family:var(--serif);font-style:italic;font-size:1.5rem;margin-top:30px;color:var(--brass)}
+.letter-portrait{aspect-ratio:4/5;overflow:hidden;background:var(--limestone-2)}
+.letter-portrait img{width:100%;height:100%;object-fit:cover}
+
+/* dogs — editorial 2-up spread */
+.spread-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:50px}
+.dogs-spread{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(18px,3vw,50px)}
+.dog{position:relative}
+.dog .ph{aspect-ratio:4/5;overflow:hidden;background:var(--limestone)}
+.dog .ph img{width:100%;height:100%;object-fit:cover;transition:1.1s var(--ease)}
+.dog:hover .ph img{transform:scale(1.04)}
+.dog .ph .empty{display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--serif);font-size:4rem;color:#b3a894}
+.dog .cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.dog .cap .nm{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.6rem);font-weight:400}
+.dog .cap .r{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.dog a.cv{position:absolute;inset:0;z-index:2}
+
+/* archive — puppy & adult */
+.archive{background:var(--espresso);color:var(--ivory)}
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.arch-grid figure{position:relative;aspect-ratio:1;overflow:hidden}
+.arch-grid img{width:100%;height:100%;object-fit:cover}
+.arch-grid figcaption{position:absolute;left:0;bottom:0;padding:22px;font-family:var(--serif);font-style:italic;font-size:1.3rem}
+.archive .intro{max-width:52ch}.archive .lede{color:#cfc7b7}
+
+/* standard — warm prose, no numbered chrome */
+.std-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(30px,5vw,70px) clamp(40px,6vw,90px)}
+.std h3{margin-bottom:12px}
+.std p{color:var(--ink);max-width:40ch}
+
+/* cta */
+.cta{background:var(--green);color:var(--ivory)}
+.cta .lede{color:#cfe0d4}
+
+footer{background:var(--espresso);color:var(--ivory);padding:clamp(66px,9vw,110px) 0 40px}
+.f-top{display:grid;grid-template-columns:1.3fr 1fr;gap:50px;padding-bottom:46px;border-bottom:1px solid rgba(245,242,236,.16)}
+.f-mission{font-family:var(--serif);font-weight:300;font-size:clamp(1.7rem,2.6vw,2.4rem);line-height:1.18;max-width:15ch}
+.f-cols{display:flex;gap:clamp(30px,6vw,80px);flex-wrap:wrap;justify-content:flex-end}
+.f-col h4{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--brass);margin-bottom:16px}
+.f-col a{display:block;font-size:14px;color:#c6bdad;margin-bottom:11px}.f-col a:hover{color:var(--ivory)}
+.f-base{margin-top:30px;font-size:13px;color:#7f7667}
+
+.reveal{opacity:0;transform:translateY(26px);transition:1s var(--ease)}.reveal.in{opacity:1;transform:none}
+.loading{color:var(--mute);padding:50px 0}
+@media(max-width:900px){
+  .nav-links{position:fixed;inset:0;background:var(--ivory);flex-direction:column;justify-content:center;gap:24px;transform:translateX(100%);transition:.5s var(--ease)}
+  .nav-links.open{transform:none}.burger{display:block}
+  .hero-grid,.letter-grid,.dogs-spread,.std-grid,.arch-grid,.f-top{grid-template-columns:1fr}
+  .hero-portrait{margin-top:30px;aspect-ratio:16/11}.f-cols{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span data-brand-logo>JBK</span></a>
+  <nav class="nav-links">
+    <a href="index.html">JBK</a><a href="standard.html">Our World</a><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="apply.html" class="nav-cta">Find Your JBK</a>
+  </nav>
+  <button class="burger" aria-label="Menu"><span></span><span></span></button>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kick reveal in">A family program · XL American Bullies</div>
+      <h1 class="d1 reveal in">Built for your family.</h1>
+      <p class="sub reveal in">Bred to represent ours. We raise exceptional XL American Bullies the way we'd want for our own — in a home, to a standard, for a lifetime.</p>
+      <div class="acts reveal in"><a href="apply.html" class="btn fill">Find Your JBK</a><a href="#letter" class="ulink">Our story</a></div>
+    </div>
+    <div class="hero-portrait reveal in"><img id="hero-img" src="" alt="A JBK dog"></div>
+  </div>
+</section>
+
+<!-- FAMILY LETTER -->
+<section class="sec letter" id="letter">
+  <div class="wrap letter-grid">
+    <div class="letter-portrait reveal"><img id="letter-img" src="" alt="The JBK family"></div>
+    <div>
+      <p class="label reveal">A note from our family</p>
+      <p class="note reveal" style="margin-top:20px">We didn't set out to build a kennel. We fell for this breed — the weight of them, the gentleness, the way a powerful dog becomes the softest part of a home — and decided that if we were going to do it, we'd do it right. Every dog here is raised underfoot, health-tested, and chosen for the life it will live beside a family.</p>
+      <p class="sign reveal">— The Jungle Bully Family</p>
+    </div>
+  </div>
+</section>
+
+<!-- DOGS -->
+<section class="sec" id="dogs">
+  <div class="wrap">
+    <div class="spread-head">
+      <div><p class="label reveal">Meet the Jungle</p><h2 class="d2 reveal" style="margin-top:10px">Our dogs</h2></div>
+      <a href="dogs.html" class="ulink reveal">View all</a>
+    </div>
+    <div class="dogs-spread" id="dogs-spread"><p class="loading">Loading…</p></div>
+  </div>
+</section>
+
+<!-- ARCHIVE — puppy & adult -->
+<section class="sec archive">
+  <div class="wrap" style="margin-bottom:56px">
+    <div class="intro">
+      <p class="label reveal" style="color:var(--brass)">The Legacy</p>
+      <h2 class="d2 reveal" style="margin-top:12px">What a JBK puppy becomes.</h2>
+      <p class="lede reveal" style="margin-top:20px">The promise of a pedigree is only kept years later. We breed for the grown dog — the one still beside your family long after the puppy photos.</p>
+    </div>
+  </div>
+  <div class="arch-grid reveal">
+    <figure><img id="arch-1" src="" alt="JBK puppy"><figcaption>Eight weeks</figcaption></figure>
+    <figure><img id="arch-2" src="" alt="JBK adult"><figcaption>Grown &amp; home</figcaption></figure>
+  </div>
+</section>
+
+<!-- STANDARD -->
+<section class="sec limestone" style="background:var(--limestone)">
+  <div class="wrap">
+    <div style="max-width:40ch;margin-bottom:60px"><p class="label reveal">The JBK Standard</p><h2 class="d2 reveal" style="margin-top:12px">Health, temperament, structure, family.</h2></div>
+    <div class="std std-grid">
+      <div class="reveal"><h3 class="d3">Sound before striking</h3><p>Health first, always. Genetic soundness and the longevity to be part of a family for years.</p></div>
+      <div class="reveal"><h3 class="d3">A steady mind</h3><p>Stability, confidence, an off-switch. The temperament that makes this breed a true companion.</p></div>
+      <div class="reveal"><h3 class="d3">Built to last</h3><p>Bone, balance and correct movement — bred toward the standard, never to extremes.</p></div>
+      <div class="reveal"><h3 class="d3">Made for the home</h3><p>The living room, not the ring. The test every JBK dog is raised to pass.</p></div>
+    </div>
+    <div style="margin-top:50px"><a href="standard.html" class="ulink reveal">Enter our world</a></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec cta center" style="text-align:center">
+  <div class="wrap">
+    <h2 class="d2 reveal" style="max-width:20ch;margin:0 auto">Imagine life with one of our dogs.</h2>
+    <p class="lede reveal" style="margin:22px auto 0">Applying is free and never binding. It's simply how we get to know you.</p>
+    <div class="reveal" style="margin-top:40px"><a href="apply.html" class="btn" style="border-color:var(--ivory);color:var(--ivory)">Find Your JBK</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-mission" data-brand-tagline>Built for your family. Bred to represent ours.</div>
+      <div class="f-cols">
+        <div class="f-col"><h4>Explore</h4><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="standard.html">Our World</a><a href="apply.html">Find Your JBK</a></div>
+        <div class="f-col"><h4>Connect</h4><a data-brand-ig href="#" target="_blank" rel="noopener">Instagram</a><a href="apply.html">Contact</a></div>
+      </div>
+    </div>
+    <div class="f-base">© <span data-brand-name>Jungle Bully Family</span> — Exceptional XL American Bullies</div>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
+<script>
+document.getElementById('hero-img').src=A('portrait1');
+document.getElementById('letter-img').src=A('founders');
+document.getElementById('arch-1').src=A('puppy');
+document.getElementById('arch-2').src=A('play');
+(async function(){
+  let dogs=[];
+  try{ dogs=(await KOSH.api('dogs')).dogs||[]; }catch(e){ document.getElementById('dogs-spread').innerHTML='<p class="loading">Unavailable.</p>'; return; }
+  if(!dogs.length){ document.getElementById('dogs-spread').innerHTML='<p class="loading">Our dogs are being added.</p>'; return; }
+  document.getElementById('dogs-spread').innerHTML=dogs.map(d=>{
+    const slug=d.public_slug||d.id, role=d.role||(d.sex==='Male'?'Sire':d.sex==='Female'?'Dam':'');
+    const ph=d.photo_url?'<img src="'+KOSH.esc(d.photo_url)+'" alt="'+KOSH.esc(d.call_name||d.name)+'">':'<div class="empty">'+KOSH.esc((d.call_name||d.name||'?').slice(0,1))+'</div>';
+    return '<article class="dog"><a class="cv" href="dog.html?id='+encodeURIComponent(slug)+'"></a><div class="ph">'+ph+'</div><div class="cap"><span class="nm">'+KOSH.esc(d.call_name||d.name)+'</span><span class="r">'+KOSH.esc([role,d.color].filter(Boolean).join(' · '))+'</span></div></article>';
+  }).join('');
+  kosReveal();
+})();
+</script>
+</body>
+</html>

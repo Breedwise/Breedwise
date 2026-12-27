@@ -4,69 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Apply — {brand}</title>
-<meta name="description" content="Apply for a Jungle Bully Family puppy. Applying is free and never binding — it's how we get to know you and find the right dog for your family.">
+<title>Find Your JBK — {brand}</title>
+<meta name="description" content="Find your JBK. A personalized matching experience — then apply. Free and never binding.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,370;0,9..144,470;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="index.html"><span class="wm" data-brand-logo>JBK</span></a>
+  <a class="brand" href="index.html"><span data-brand-logo>JBK</span></a>
   <nav class="nav-links">
-    <a href="index.html">Home</a><a href="standard.html">Our Standard</a><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="apply.html" class="nav-cta">Apply</a>
+    <a href="index.html">JBK</a><a href="standard.html">Our World</a><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="index.html#families">Families</a><a href="apply.html" class="nav-cta">Find Your JBK</a>
   </nav>
   <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
 </header>
 
-<section class="hero" style="min-height:52svh">
-  <div class="hero-bg"></div>
+<section class="cine short">
+  <div class="bg"><img id="hero-img" src="" alt=""></div>
   <div class="wrap">
-    <div class="eyebrow reveal">Apply</div>
-    <h1 class="reveal" style="margin-top:14px">Find your&nbsp;JBK.</h1>
-    <p class="sub reveal">This isn't a checkout. Applying is free and never binding — it's simply how we get to know you and find the right dog for your family. We read every application personally.</p>
+    <div class="eyebrow reveal in">Find Your JBK</div>
+    <h1 class="reveal in" style="margin-top:14px">Find your JBK.</h1>
+    <p class="sub reveal in">This isn't a checkout. A few questions help us understand your world — then we'll point you toward the right dog. Free and never binding.</p>
   </div>
 </section>
 
 <section class="sec ivory">
-  <div class="wrap" style="max-width:720px">
-
-    <!-- guided questions -->
+  <div class="wrap-n">
     <div class="qflow" id="qflow">
       <div class="qbar"><i id="qbar" style="width:20%"></i></div>
-
       <div class="q on" data-q="0">
-        <div class="eyebrow">A few quick questions</div>
-        <h2 style="margin-top:12px">Who is this dog joining?</h2>
+        <div class="eyebrow">A few questions</div>
+        <h2 style="margin-top:14px">What does your household look like?</h2>
         <div class="opt-grid" data-key="household">
           <div class="opt" data-v="A family with children">A family with children</div>
           <div class="opt" data-v="A couple or single home">A couple or single home</div>
-          <div class="opt" data-v="An active / outdoor home">An active / outdoor home</div>
+          <div class="opt" data-v="A multi-pet home">A multi-pet home</div>
           <div class="opt" data-v="An experienced bully home">An experienced bully home</div>
         </div>
       </div>
-
       <div class="q" data-q="1">
-        <h2>Any current dogs or pets?</h2>
-        <div class="opt-grid" data-key="dogs">
-          <div class="opt" data-v="No pets currently">No pets currently</div>
-          <div class="opt" data-v="One dog">One dog</div>
-          <div class="opt" data-v="Multiple dogs / pets">Multiple dogs / pets</div>
-          <div class="opt" data-v="Other animals too">Other animals too</div>
+        <h2>How active is your lifestyle?</h2>
+        <div class="opt-grid" data-key="lifestyle">
+          <div class="opt" data-v="Calm &amp; homebound">Calm &amp; homebound</div>
+          <div class="opt" data-v="Balanced">Balanced</div>
+          <div class="opt" data-v="Active &amp; outdoors">Active &amp; outdoors</div>
+          <div class="opt" data-v="Always on the go">Always on the go</div>
         </div>
       </div>
-
       <div class="q" data-q="2">
-        <h2>Do you have a preference?</h2>
-        <div class="opt-grid" data-key="sex_pref">
-          <div class="opt" data-v="No preference">No preference</div>
-          <div class="opt" data-v="Male">Male</div>
-          <div class="opt" data-v="Female">Female</div>
-          <div class="opt" data-v="Want guidance">Help me decide</div>
+        <h2>What personality are you looking for?</h2>
+        <div class="opt-grid" data-key="personality">
+          <div class="opt" data-v="Mellow companion">A mellow companion</div>
+          <div class="opt" data-v="Confident &amp; playful">Confident &amp; playful</div>
+          <div class="opt" data-v="A protective presence">A protective presence</div>
+          <div class="opt" data-v="Open to guidance">Help me decide</div>
         </div>
       </div>
-
       <div class="q" data-q="3">
+        <h2>Have you owned a large breed before?</h2>
+        <div class="opt-grid" data-key="experience">
+          <div class="opt" data-v="First large breed">First large breed</div>
+          <div class="opt" data-v="Some experience">Some experience</div>
+          <div class="opt" data-v="Very experienced">Very experienced</div>
+          <div class="opt" data-v="Owned bullies before">Owned bullies before</div>
+        </div>
+      </div>
+      <div class="q" data-q="4">
         <h2>When are you hoping to bring one home?</h2>
         <div class="opt-grid" data-key="timeline">
           <div class="opt" data-v="Ready now">Ready now</div>
@@ -77,11 +80,10 @@
       </div>
     </div>
 
-    <!-- application form -->
     <div id="appwrap" hidden>
-      <div class="eyebrow">Your application</div>
-      <h2 style="margin-top:12px">Tell us about your home.</h2>
-      <p class="lede" style="margin:14px 0 30px">We'll reply within one to two days. The more you share, the better we can match you.</p>
+      <div class="eyebrow">Your match</div>
+      <h2 style="margin-top:14px" id="match-head">Let's find the right one.</h2>
+      <p class="lede" id="match-note" style="margin:16px 0 36px">Based on what you shared, tell us a little more and we'll match you with a dog — and any upcoming pairings — that fit your life.</p>
       <form class="form" id="appform">
         <div class="f2">
           <div class="field"><label>Full name</label><input name="name" required></div>
@@ -91,15 +93,14 @@
           <div class="field"><label>Phone</label><input name="phone" type="tel"></div>
           <div class="field"><label>City &amp; State</label><input name="city" placeholder="City, ST"></div>
         </div>
-        <div class="field"><label>Tell us about your home &amp; what you're looking for</label>
-          <textarea name="message" placeholder="Your household, your experience with dogs, and what you're hoping for in a JBK dog." required></textarea></div>
-        <input type="hidden" name="household"><input type="hidden" name="dogs">
-        <input type="hidden" name="sex_pref"><input type="hidden" name="timeline">
+        <div class="field"><label>Anything you'd like us to know?</label>
+          <textarea name="message" placeholder="Your home, your experience, what you're hoping for in a JBK dog."></textarea></div>
+        <input type="hidden" name="household"><input type="hidden" name="lifestyle">
+        <input type="hidden" name="personality"><input type="hidden" name="experience"><input type="hidden" name="timeline">
         <p class="form-note">By applying you agree to be screened. Applying is free and never binding.</p>
-        <button type="submit" class="btn btn-gold">Submit Application</button>
+        <button type="submit" class="btn btn-fill">Submit</button>
       </form>
     </div>
-
   </div>
 </section>
 
@@ -107,35 +108,38 @@
   <div class="ft-top">
     <div class="ft-mission" data-brand-tagline>Built for your family. Bred to represent ours.</div>
     <div class="ft-cols">
-      <div class="ft-col"><h4>Explore</h4><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="standard.html">Our Standard</a><a href="apply.html">Apply</a></div>
+      <div class="ft-col"><h4>Explore</h4><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="standard.html">Our World</a><a href="apply.html">Find Your JBK</a></div>
       <div class="ft-col"><h4>Connect</h4><a data-brand-ig href="#" target="_blank" rel="noopener">Instagram</a><a href="apply.html">Contact</a></div>
     </div>
   </div>
-  <div class="ft-bottom"><div>© <span data-brand-name>Jungle Bully Family</span>. All rights reserved.</div><div>Built for your family. Bred to represent ours.</div></div>
+  <div class="ft-bottom"><div>© <span data-brand-name>Jungle Bully Family</span></div><div>Exceptional XL American Bullies</div></div>
 </div></footer>
 
 <script src="theme.js"></script>
 <script>
+document.getElementById('hero-img').src=A('puppy');
 (function(){
-  const answers={}; let step=0; const total=4;
+  const answers={}; let step=0; const total=5;
   const qs=KOSH.qsa('.q'); const bar=document.getElementById('qbar');
-  function show(i){ qs.forEach(q=>q.classList.toggle('on',+q.dataset.q===i)); bar.style.width=Math.round((i/total)*100+20)+'%'; }
+  function show(i){ qs.forEach(q=>q.classList.toggle('on',+q.dataset.q===i)); bar.style.width=Math.round((i/total)*80+20)+'%'; }
   KOSH.qsa('.opt').forEach(o=>o.addEventListener('click',()=>{
-    const group=o.closest('.opt-grid'); const key=group.dataset.key;
-    group.querySelectorAll('.opt').forEach(x=>x.classList.remove('on')); o.classList.add('on');
-    answers[key]=o.dataset.v;
-    setTimeout(()=>{ step++; if(step<total){ show(step); } else { toForm(); } },220);
+    const group=o.closest('.opt-grid'); group.querySelectorAll('.opt').forEach(x=>x.classList.remove('on')); o.classList.add('on');
+    answers[group.dataset.key]=o.dataset.v;
+    setTimeout(()=>{ step++; if(step<total){ show(step); } else { toForm(); } },240);
   }));
   function toForm(){
-    bar.style.width='100%';
-    document.getElementById('qflow').hidden=true;
+    bar.style.width='100%'; document.getElementById('qflow').hidden=true;
     const w=document.getElementById('appwrap'); w.hidden=false;
     const f=document.getElementById('appform');
-    f.household.value=answers.household||''; f.dogs.value=answers.dogs||'';
-    f.sex_pref.value=answers.sex_pref||''; f.timeline.value=answers.timeline||'';
+    f.household.value=answers.household||''; f.lifestyle.value=answers.lifestyle||'';
+    f.personality.value=answers.personality||''; f.experience.value=answers.experience||''; f.timeline.value=answers.timeline||'';
+    // a light, honest "recommendation" line
+    const map={'Mellow companion':'a calm, steady companion','Confident & playful':'a confident, playful temperament','A protective presence':'a steady, protective temperament','Open to guidance':'the right temperament for your home'};
+    const want=map[answers.personality]||'the right fit for your home';
+    document.getElementById('match-note').textContent='From what you shared, we\'d point you toward '+want+'. Tell us a little more and we\'ll match you with a dog — and any upcoming pairings — that fit.';
     w.scrollIntoView({behavior:'smooth',block:'start'});
   }
-  kosForm(document.getElementById('appform'),'JBK Puppy Application');
+  kosForm(document.getElementById('appform'),'Find Your JBK');
 })();
 </script>
 </body></html>
