@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Updates</title>
+<style>
+  :root{ --accent:#2f9bff; --accent2:#7cc4ff; --ink:#1b1d26; --mid:#6b6f80; --line:#e9eaef; --bg:#f5f6f9; --card:#ffffff; }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{ background:var(--bg); color:var(--ink);
+    font:400 16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .wrap{max-width:640px;margin:0 auto;padding:0 18px 60px}
+  /* header */
+  header{text-align:center;padding:38px 18px 26px}
+  .logo{max-height:76px;max-width:70%;object-fit:contain;margin:0 auto 14px;display:block}
+  .kname{font-size:26px;font-weight:800;letter-spacing:-.01em;margin:0}
+  .ktag{color:var(--mid);font-size:14.5px;margin:6px 0 0}
+  .forwhom{display:inline-block;margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,#fff);
+    padding:6px 14px;border-radius:999px}
+  .rule{height:3px;width:56px;border-radius:2px;margin:22px auto 0;
+    background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  /* post card */
+  .post{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;
+    margin:18px 0;box-shadow:0 1px 2px rgba(20,22,40,.04)}
+  .post .when{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
+  .post .pin{color:var(--accent);margin-left:8px}
+  .post h2{font-size:20px;line-height:1.3;margin:7px 0 10px;font-weight:750}
+  .post .body{font-size:16px;color:#2a2d3a;white-space:pre-wrap;word-wrap:break-word}
+  .grid{display:grid;gap:8px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .grid.one{grid-template-columns:1fr}
+  .grid img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:11px;cursor:zoom-in;background:#eef0f4}
+  .grid.one img{aspect-ratio:4/3}
+  /* states */
+  .state{text-align:center;color:var(--mid);padding:70px 20px}
+  .state h1{color:var(--ink);font-size:22px;margin:0 0 8px}
+  .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;animation:s .8s linear infinite;margin:0 auto 18px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  footer{text-align:center;color:#a9adbb;font-size:12.5px;padding:34px 0 0}
+  footer a{color:#a9adbb}
+  /* lightbox */
+  #lb{position:fixed;inset:0;background:rgba(10,11,16,.92);display:none;align-items:center;justify-content:center;
+    z-index:50;cursor:zoom-out;padding:20px}
+  #lb.on{display:flex}
+  #lb img{max-width:100%;max-height:100%;border-radius:10px}
+</style>
+</head>
+<body>
+<div id="app"><div class="state"><div class="spin"></div>Loading your updates…</div></div>
+<div id="lb"><img alt=""></div>
+
+<script>
+(function(){
+  var SB='https://jrfdufemonjhafqyacge.supabase.co';
+  var KEY='sb_publishable_qkW_hfFpTpsrpGqwIWo-dg_9ZoQwmqo';
+  var app=document.getElementById('app');
+  var lb=document.getElementById('lb'), lbImg=lb.querySelector('img');
+  lb.onclick=function(){lb.classList.remove('on');lbImg.src='';};
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function firstName(n){return String(n||'').trim().split(/\s+/)[0]||'';}
+  function fdate(iso){ try{ var d=new Date(iso);
+    return d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+  }catch(e){return '';} }
+
+  function stateMsg(title,msg){
+    app.innerHTML='<div class="state"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p></div>';
+  }
+
+  function token(){
+    var m=location.search.match(/[?&]t=([^&]+)/); if(m) return decodeURIComponent(m[1]);
+    var h=location.hash.match(/[?&]t=([^&]+)/); return h?decodeURIComponent(h[1]):'';
+  }
+
+  function render(d){
+    var k=d.kennel||{}, posts=d.posts||[];
+    if(k.accent) document.documentElement.style.setProperty('--accent',k.accent);
+    if(k.accent_2) document.documentElement.style.setProperty('--accent2',k.accent_2);
+    document.title=(k.name?k.name+' — ':'')+'Updates';
+
+    var head='<header>';
+    if(k.logo_url) head+='<img class="logo" src="'+esc(k.logo_url)+'" alt="'+esc(k.name||'')+'" onerror="this.style.display=\'none\'">';
+    head+='<h1 class="kname">'+esc(k.name||'Our Updates')+'</h1>';
+    if(k.tagline) head+='<p class="ktag">'+esc(k.tagline)+'</p>';
+    var fn=firstName((d.contact||{}).name);
+    head+='<div class="forwhom">'+(fn?('Updates for '+esc(fn)):'Family updates')+'</div>';
+    head+='<div class="rule"></div></header>';
+
+    var html='<div class="wrap">'+head;
+    if(!posts.length){
+      html+='<div class="state" style="padding:50px 20px">'+
+            '<h1 style="font-size:19px">No updates yet</h1>'+
+            '<p>When '+esc(k.name||'your breeder')+' shares news, it\'ll appear right here.</p></div>';
+    } else {
+      posts.forEach(function(p){
+        var ph=(p.photos||[]).filter(function(x){return x&&x.url;});
+        html+='<article class="post">';
+        html+='<div class="when">'+esc(fdate(p.created_at))+(p.pinned?'<span class="pin">\u2605 Pinned</span>':'')+'</div>';
+        if(p.title) html+='<h2>'+esc(p.title)+'</h2>';
+        if(p.body) html+='<div class="body">'+esc(p.body)+'</div>';
+        if(ph.length){
+          html+='<div class="grid'+(ph.length===1?' one':'')+'">';
+          ph.forEach(function(x){ html+='<img loading="lazy" src="'+esc(x.url)+'" alt="" data-full="'+esc(x.url)+'">'; });
+          html+='</div>';
+        }
+        html+='</article>';
+      });
+    }
+    html+='<footer>Delivered privately by <a href="https://breedwise.io" target="_blank" rel="noopener">Kennel OS</a></footer>';
+    html+='</div>';
+    app.innerHTML=html;
+
+    Array.prototype.forEach.call(app.querySelectorAll('.grid img'),function(img){
+      img.onclick=function(){ lbImg.src=this.getAttribute('data-full'); lb.classList.add('on'); };
+    });
+  }
+
+  var t=token();
+  if(!t){ stateMsg('Something\u2019s missing','This updates link is incomplete. Please open the full link from your email.'); return; }
+
+  fetch(SB+'/functions/v1/kennel-os-api?op=feed&t='+encodeURIComponent(t),{headers:{apikey:KEY}})
+    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+    .then(function(res){
+      if(!res.ok || !res.j || res.j.ok===false){
+        stateMsg('Link not valid','This updates link isn\u2019t active anymore. Ask your breeder to send you a fresh one.');
+        return;
+      }
+      render(res.j);
+    })
+    .catch(function(){ stateMsg('Couldn\u2019t load','We couldn\u2019t reach the updates right now. Please try again in a moment.'); });
+})();
+</script>
+</body>
+</html>
