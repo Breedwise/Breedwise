@@ -830,7 +830,9 @@ var RES={
      {k:'type',l:'Type',t:'sel',opts:['buyer','lead','vendor','vet','breeder','other'],h:1},
      {k:'phone',l:'Phone',t:'tel',h:1},{k:'email',l:'Email',t:'email'},
      {k:'city',l:'City',t:'text',h:1},{k:'state',l:'State',t:'text',h:1},
-     {k:'instagram',l:'Instagram',t:'text'},{k:'notes',l:'Notes',t:'area'}],
+     {k:'instagram',l:'Instagram',t:'text'},
+     {k:'tags',l:'Tags',t:'tags',ph:'Spring 2026 Litter, Newsletter'},
+     {k:'notes',l:'Notes',t:'area'}],
    row:function(c){return {ini:initials(c.name),t:c.name,
      s:[c.phone,c.email,[c.city,c.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
      right:'',rsub:'',status:c.type};}},
@@ -966,6 +968,10 @@ function fieldHTML(f,v){
   }else if(f.t==='bool'){
     out='<select id="'+id+'"><option value="false"'+(!v?' selected':'')+'>No</option>'+
         '<option value="true"'+(v?' selected':'')+'>Yes</option></select>';
+  }else if(f.t==='tags'){
+    var tarr=Array.isArray(v)?v:(v?String(v).split(','):[]);
+    out='<input id="'+id+'" type="text"'+ph+' value="'+esc(tarr.join(', '))+'">'+
+      '<div style="color:var(--muted);font-size:12px;margin-top:5px">Separate with commas — e.g. Spring 2026 Litter, Newsletter. Used to target Client Updates.</div>';
   }else{
     var type=f.t==='date'?'date':f.t==='time'?'time':f.t==='num'||f.t==='money'?'number':
              f.t==='email'?'email':f.t==='tel'?'tel':'text';
@@ -1029,6 +1035,7 @@ function readField(f){
   var e=el('f_'+f.k);if(!e)return undefined;
   var v=e.value;
   if(f.t==='gallery'){try{var a=JSON.parse(v||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+  if(f.t==='tags')return (v||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
   if(f.t==='bool')return v==='true';
   if(v===''||v==null)return null;
   if(f.t==='num')return parseInt(v,10);
@@ -3051,12 +3058,22 @@ var UPD_CSS='<style id="updCss">'+
   '.upd-notify input{width:18px;height:18px}'+
   '.upd-post-title{font-size:16px;font-weight:700;margin:2px 0 6px}'+
   '.upd-post-body{font-size:14.5px;color:var(--mid);white-space:pre-wrap;word-wrap:break-word}'+
+  '.upd-audlabel{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:2px 0 8px}'+
+  '.upd-aud{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}'+
+  '.upd-aud .chip{cursor:pointer;border:1px solid var(--line);background:var(--card)}'+
+  '.upd-aud .chip .tn{opacity:.6;font-weight:600;margin-left:3px}'+
+  '.upd-aud .chip.sep{background:transparent;border:0;color:var(--muted);padding:7px 2px;pointer-events:none}'+
+  '.upd-count{font-size:13px;color:var(--mid);margin:2px 0 14px}'+
+  '.upd-count b{color:var(--accent)}'+
   '</style>';
 
 async function updatesView(){
   var v=el('view'), kid=K(), writable=canWrite();
-  var photos=[];       // public URLs for the post being composed
-  var recipN=null;     // # of buyers+waitlist with an email (from dry_run)
+  var photos=[];                       // public URLs for the post being composed
+  var compose={title:'',body:''};      // kept across redraws so chip toggles don't wipe the draft
+  var selTypes=[], selTags=[];         // audience: empty+empty => everyone (buyers+waitlist)
+  var contacts=[];                     // {type,tags,email} for live recipient counts
+  var TAGS=[];                         // [{tag,n}] distinct tags on this kennel's contacts
 
   async function authTok(){ var s=await sb.auth.getSession(); return s.data&&s.data.session?s.data.session.access_token:''; }
   async function api(op,bodyObj){
@@ -3069,21 +3086,42 @@ async function updatesView(){
     return {ok:r.ok,j:j};
   }
 
+  function validEmail(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e||'').trim());}
+  function inAudience(c){
+    if(!validEmail(c.email))return false;
+    if(!selTypes.length && !selTags.length) return c.type==='buyer'||c.type==='lead';
+    var okT=!selTypes.length || selTypes.indexOf(c.type)>=0;
+    var okTag=!selTags.length || (Array.isArray(c.tags)&&c.tags.some(function(t){return selTags.indexOf(t)>=0;}));
+    return okT && okTag;
+  }
+  function recipN(){ var n=0; for(var i=0;i<contacts.length;i++)if(inAudience(contacts[i]))n++; return n; }
+  function toggle(arr,val){ var i=arr.indexOf(val); if(i>=0)arr.splice(i,1); else arr.push(val); }
+
   function draw(posts){
-    var compose='';
+    var compHtml='';
     if(writable){
       var thumbs=photos.map(function(u,i){
         return '<div class="upd-thumb"><img src="'+esc(u)+'"><button data-rm="'+i+'" title="Remove">&times;</button></div>';}).join('');
-      compose=
+      var everyoneOn=(!selTypes.length && !selTags.length);
+      var chips='<button class="chip'+(everyoneOn?' on':'')+'" data-aud="everyone">Everyone</button>'+
+        '<button class="chip'+(selTypes.indexOf('buyer')>=0?' on':'')+'" data-type="buyer">Buyers</button>'+
+        '<button class="chip'+(selTypes.indexOf('lead')>=0?' on':'')+'" data-type="lead">Waitlist</button>'+
+        (TAGS.length?'<span class="chip sep">·</span>':'')+
+        TAGS.map(function(t){ return '<button class="chip'+(selTags.indexOf(t.tag)>=0?' on':'')+'" data-tag="'+esc(t.tag)+'">'+esc(t.tag)+'<span class="tn">'+t.n+'</span></button>'; }).join('');
+      var n=recipN();
+      compHtml=
         '<div class="card">'+
           '<div class="card-h"><h3>New update</h3></div>'+
-          '<div class="field"><input id="updTitle" maxlength="160" placeholder="Title (optional) — e.g. Week 5 photos"></div>'+
-          '<div class="field"><textarea id="updBody" rows="5" placeholder="Share news with your families — litter progress, a pickup reminder, a quick hello…"></textarea></div>'+
+          '<div class="field"><input id="updTitle" maxlength="160" placeholder="Title (optional) — e.g. Week 5 photos" value="'+esc(compose.title)+'"></div>'+
+          '<div class="field"><textarea id="updBody" rows="5" placeholder="Share news with your families — litter progress, a pickup reminder, a quick hello…">'+esc(compose.body)+'</textarea></div>'+
           '<div class="upd-thumbs">'+thumbs+
             '<button class="upd-add" id="updAddPhoto">'+ic('plus')+'<span>Photo</span></button></div>'+
           '<input type="file" id="updFile" accept="image/*" multiple style="display:none">'+
-          '<label class="upd-notify"><input type="checkbox" id="updNotify" checked> Email my buyers &amp; waitlist'+
-            (recipN==null?'':' <b style="color:var(--accent)">('+recipN+')</b>')+'</label>'+
+          '<div class="upd-audlabel">Who gets this</div>'+
+          '<div class="upd-aud" id="updAud">'+chips+'</div>'+
+          '<div class="upd-count">'+(n?('Reaches <b>'+n+'</b> '+(n===1?'family':'families')+' with an email on file'):
+            (contacts.length?'No one in this segment has an email on file yet':'Add contacts in CRM to start sending'))+'</div>'+
+          '<label class="upd-notify"><input type="checkbox" id="updNotify" checked> Email this update now</label>'+
           '<div class="sheet-actions" style="margin-top:14px"><button class="btn" id="updPost">Post update</button></div>'+
         '</div>';
     }
@@ -3098,6 +3136,9 @@ async function updatesView(){
         var meta=[fdate(p.created_at)];
         if(p.emailed_count) meta.push('Emailed '+p.emailed_count);
         if(photoC) meta.push(photoC+(photoC>1?' photos':' photo'));
+        var aud=p.audience&&typeof p.audience==='object'?p.audience:{};
+        var seg=[].concat(aud.types||[],aud.tags||[]);
+        if(seg.length) meta.push(seg.join(', '));
         return '<div class="card">'+
           '<div class="card-h"><h3>'+esc(meta.join('  ·  '))+'</h3>'+
             (writable?'<button data-del="'+esc(p.id)+'">Remove</button>':'')+'</div>'+
@@ -3106,13 +3147,15 @@ async function updatesView(){
       }).join('');
     }
     v.innerHTML=UPD_CSS+
-      '<div class="view-head"><h2>Client Updates</h2><p>Share news with your buyers &amp; waitlist — by email and on a private feed</p></div>'+
-      compose+list;
+      '<div class="view-head"><h2>Client Updates</h2><p>Share news with your families — pick who gets it, send by email and a private feed</p></div>'+
+      compHtml+list;
     wire(posts);
   }
 
   function wire(posts){
     if(!writable)return;
+    el('updTitle').oninput=function(){ compose.title=this.value; };
+    el('updBody').oninput=function(){ compose.body=this.value; };
     el('updAddPhoto').onclick=function(){el('updFile').click();};
     el('updFile').onchange=async function(e){
       var files=Array.prototype.slice.call(e.target.files||[]); e.target.value='';
@@ -3124,6 +3167,15 @@ async function updatesView(){
     };
     Array.prototype.forEach.call(v.querySelectorAll('[data-rm]'),function(b){
       b.onclick=function(){ photos.splice(Number(b.getAttribute('data-rm')),1); draw(posts); };
+    });
+    Array.prototype.forEach.call(v.querySelectorAll('#updAud [data-aud]'),function(b){
+      b.onclick=function(){ selTypes=[]; selTags=[]; draw(posts); };
+    });
+    Array.prototype.forEach.call(v.querySelectorAll('#updAud [data-type]'),function(b){
+      b.onclick=function(){ toggle(selTypes,b.getAttribute('data-type')); draw(posts); };
+    });
+    Array.prototype.forEach.call(v.querySelectorAll('#updAud [data-tag]'),function(b){
+      b.onclick=function(){ toggle(selTags,b.getAttribute('data-tag')); draw(posts); };
     });
     el('updPost').onclick=function(){ doPost(posts); };
     Array.prototype.forEach.call(v.querySelectorAll('[data-del]'),function(b){
@@ -3139,15 +3191,18 @@ async function updatesView(){
     var body=(el('updBody').value||'').trim();
     var notify=el('updNotify').checked;
     if(!body){ toast('Write your update first'); el('updBody').focus(); return; }
+    var n=recipN();
+    var audience={types:selTypes.slice(),tags:selTags.slice()};
+    var segLabel=selTags.length?selTags.join(', '):(selTypes.length?selTypes.map(function(t){return t==='lead'?'waitlist':t+'s';}).join(' + '):'everyone');
     var go=async function(){
       var btn=el('updPost'); btn.disabled=true; btn.textContent='Posting…';
-      var res=await api('feed-post',{kennel_id:kid,title:title||null,body:body,photos:photos,notify:notify});
+      var res=await api('feed-post',{kennel_id:kid,title:title||null,body:body,photos:photos,notify:notify,audience:audience});
       if(!res.ok||!res.j||res.j.ok===false){ btn.disabled=false; btn.textContent='Post update'; toast((res.j&&res.j.error)||'Couldn\u2019t post the update'); return; }
       toast(notify&&res.j.emailed_count?('Posted — emailed '+res.j.emailed_count+(res.j.emailed_count>1?' families':' family')):'Update posted');
       updatesView();
     };
-    if(notify && recipN){
-      confirmSheet('Send this update?','This emails '+recipN+' '+(recipN===1?'family':'families')+' and posts it to their private feed.',go,'Post & email','primary');
+    if(notify && n){
+      confirmSheet('Send this update?','This emails '+n+' '+(n===1?'family':'families')+' ('+segLabel+') and posts it to their private feed.',go,'Post & email','primary');
     } else { go(); }
   }
 
@@ -3155,17 +3210,18 @@ async function updatesView(){
   v.innerHTML='<div class="view-head"><h2>Client Updates</h2></div><div class="loading">Loading…</div>';
   var posts=[];
   try{
-    var r=await sb.from('kos_feed_posts').select('id,title,body,photos,emailed_count,created_at')
-      .eq('kennel_id',kid).eq('status','published').order('created_at',{ascending:false}).limit(100);
-    posts=(r.data||[]);
+    var got=await Promise.all([
+      sb.from('kos_feed_posts').select('id,title,body,photos,emailed_count,audience,created_at')
+        .eq('kennel_id',kid).eq('status','published').order('created_at',{ascending:false}).limit(100),
+      sb.from('kos_contacts').select('type,tags,email').eq('kennel_id',kid)]);
+    posts=(got[0].data||[]);
+    contacts=(got[1].data||[]);
   }catch(e){}
+  // distinct tags, most-used first
+  var tc={};
+  contacts.forEach(function(c){ (Array.isArray(c.tags)?c.tags:[]).forEach(function(t){ t=String(t).trim(); if(t)tc[t]=(tc[t]||0)+1; }); });
+  TAGS=Object.keys(tc).map(function(t){return {tag:t,n:tc[t]};}).sort(function(a,b){return b.n-a.n||a.tag.localeCompare(b.tag);});
   draw(posts);
-  // recipient count — non-blocking (dry run never posts or emails)
-  if(writable){
-    api('feed-post',{kennel_id:kid,body:'preview',dry_run:true}).then(function(res){
-      if(res.ok&&res.j&&typeof res.j.recipient_count==='number'){ recipN=res.j.recipient_count; draw(posts); }
-    });
-  }
 }
 
 /* ─── render dispatcher ────────────────────────────────────────── */
