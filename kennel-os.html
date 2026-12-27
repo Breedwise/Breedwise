@@ -676,7 +676,7 @@ function confirmSheet(title,msg,onYes,yesLabel,kind){
 /* ─── drawer / nav ─────────────────────────────────────────────── */
 var NAV=[
  {g:'Overview',items:[['','home','Dashboard'],['calendar','calendar','Calendar'],['tasks','check','Tasks','tasks_open']]},
- {g:'Relationships',items:[['contacts','users','CRM & Contacts'],['leads','target','Leads & Sales','leads_open']]},
+ {g:'Relationships',items:[['contacts','users','CRM & Contacts'],['leads','target','Leads & Sales','leads_open'],['updates','bell','Client Updates']]},
  {g:'Kennel',items:[['dogs','dog','Dogs'],['breedings','heart','Breedings'],
    ['litters','paw','Litters'],['puppies','paw','Puppies'],['health','check','Health & Vaccines'],
    ['breeding-tools','spark','Breeding Tools'],['program','chart','Breeding Program']]},
@@ -3034,8 +3034,142 @@ async function programView(){
   bindQueue();
 }
 
+/* ─── client update feed ───────────────────────────────────────────
+   A breeder broadcasts an update to their buyers + waitlist. The post
+   and the email fan-out go through the kennel-os-api edge function
+   (service role); families read it on a private, no-login page. */
+var UPD_CSS='<style id="updCss">'+
+  '.upd-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}'+
+  '.upd-thumb{position:relative;width:72px;height:72px}'+
+  '.upd-thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line)}'+
+  '.upd-thumb button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;'+
+    'background:#111827;color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}'+
+  '.upd-add{width:72px;height:72px;border-radius:10px;border:1px dashed var(--line);color:var(--muted);'+
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;background:transparent}'+
+  '.upd-add svg{width:18px;height:18px}'+
+  '.upd-notify{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--mid);font-weight:500;margin-top:2px}'+
+  '.upd-notify input{width:18px;height:18px}'+
+  '.upd-post-title{font-size:16px;font-weight:700;margin:2px 0 6px}'+
+  '.upd-post-body{font-size:14.5px;color:var(--mid);white-space:pre-wrap;word-wrap:break-word}'+
+  '</style>';
+
+async function updatesView(){
+  var v=el('view'), kid=K(), writable=canWrite();
+  var photos=[];       // public URLs for the post being composed
+  var recipN=null;     // # of buyers+waitlist with an email (from dry_run)
+
+  async function authTok(){ var s=await sb.auth.getSession(); return s.data&&s.data.session?s.data.session.access_token:''; }
+  async function api(op,bodyObj){
+    var tok=await authTok();
+    var r=await fetch(SUPABASE_URL+'/functions/v1/kennel-os-api?op='+op,{
+      method:'POST',
+      headers:{'content-type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+tok},
+      body:JSON.stringify(bodyObj)});
+    var j=await r.json().catch(function(){return {};});
+    return {ok:r.ok,j:j};
+  }
+
+  function draw(posts){
+    var compose='';
+    if(writable){
+      var thumbs=photos.map(function(u,i){
+        return '<div class="upd-thumb"><img src="'+esc(u)+'"><button data-rm="'+i+'" title="Remove">&times;</button></div>';}).join('');
+      compose=
+        '<div class="card">'+
+          '<div class="card-h"><h3>New update</h3></div>'+
+          '<div class="field"><input id="updTitle" maxlength="160" placeholder="Title (optional) — e.g. Week 5 photos"></div>'+
+          '<div class="field"><textarea id="updBody" rows="5" placeholder="Share news with your families — litter progress, a pickup reminder, a quick hello…"></textarea></div>'+
+          '<div class="upd-thumbs">'+thumbs+
+            '<button class="upd-add" id="updAddPhoto">'+ic('plus')+'<span>Photo</span></button></div>'+
+          '<input type="file" id="updFile" accept="image/*" multiple style="display:none">'+
+          '<label class="upd-notify"><input type="checkbox" id="updNotify" checked> Email my buyers &amp; waitlist'+
+            (recipN==null?'':' <b style="color:var(--accent)">('+recipN+')</b>')+'</label>'+
+          '<div class="sheet-actions" style="margin-top:14px"><button class="btn" id="updPost">Post update</button></div>'+
+        '</div>';
+    }
+    var list='';
+    if(!posts.length){
+      list='<div class="empty"><b>No updates yet</b>'+
+        (writable?'Post your first update above. Your families get it by email and on their own private page — no login needed.'
+                 :'Updates your kennel shares will appear here.')+'</div>';
+    } else {
+      list=posts.map(function(p){
+        var photoC=(Array.isArray(p.photos)?p.photos.length:0);
+        var meta=[fdate(p.created_at)];
+        if(p.emailed_count) meta.push('Emailed '+p.emailed_count);
+        if(photoC) meta.push(photoC+(photoC>1?' photos':' photo'));
+        return '<div class="card">'+
+          '<div class="card-h"><h3>'+esc(meta.join('  ·  '))+'</h3>'+
+            (writable?'<button data-del="'+esc(p.id)+'">Remove</button>':'')+'</div>'+
+          (p.title?'<div class="upd-post-title">'+esc(p.title)+'</div>':'')+
+          '<div class="upd-post-body">'+esc(p.body||'')+'</div></div>';
+      }).join('');
+    }
+    v.innerHTML=UPD_CSS+
+      '<div class="view-head"><h2>Client Updates</h2><p>Share news with your buyers &amp; waitlist — by email and on a private feed</p></div>'+
+      compose+list;
+    wire(posts);
+  }
+
+  function wire(posts){
+    if(!writable)return;
+    el('updAddPhoto').onclick=function(){el('updFile').click();};
+    el('updFile').onchange=async function(e){
+      var files=Array.prototype.slice.call(e.target.files||[]); e.target.value='';
+      for(var i=0;i<files.length;i++){
+        try{ toast('Uploading photo…'); var url=await uploadMedia(files[i],'updates'); photos.push(url); }
+        catch(err){ toast((err&&err.message)||'Upload failed'); }
+      }
+      draw(posts);
+    };
+    Array.prototype.forEach.call(v.querySelectorAll('[data-rm]'),function(b){
+      b.onclick=function(){ photos.splice(Number(b.getAttribute('data-rm')),1); draw(posts); };
+    });
+    el('updPost').onclick=function(){ doPost(posts); };
+    Array.prototype.forEach.call(v.querySelectorAll('[data-del]'),function(b){
+      b.onclick=function(){
+        confirmSheet('Remove this update','It disappears from every family\u2019s feed. Emails already sent can\u2019t be recalled.',
+          async function(){ await api('feed-delete',{kennel_id:kid,post_id:b.getAttribute('data-del')}); toast('Update removed'); updatesView(); },'Remove');
+      };
+    });
+  }
+
+  function doPost(posts){
+    var title=(el('updTitle').value||'').trim();
+    var body=(el('updBody').value||'').trim();
+    var notify=el('updNotify').checked;
+    if(!body){ toast('Write your update first'); el('updBody').focus(); return; }
+    var go=async function(){
+      var btn=el('updPost'); btn.disabled=true; btn.textContent='Posting…';
+      var res=await api('feed-post',{kennel_id:kid,title:title||null,body:body,photos:photos,notify:notify});
+      if(!res.ok||!res.j||res.j.ok===false){ btn.disabled=false; btn.textContent='Post update'; toast((res.j&&res.j.error)||'Couldn\u2019t post the update'); return; }
+      toast(notify&&res.j.emailed_count?('Posted — emailed '+res.j.emailed_count+(res.j.emailed_count>1?' families':' family')):'Update posted');
+      updatesView();
+    };
+    if(notify && recipN){
+      confirmSheet('Send this update?','This emails '+recipN+' '+(recipN===1?'family':'families')+' and posts it to their private feed.',go,'Post & email','primary');
+    } else { go(); }
+  }
+
+  // initial paint + data
+  v.innerHTML='<div class="view-head"><h2>Client Updates</h2></div><div class="loading">Loading…</div>';
+  var posts=[];
+  try{
+    var r=await sb.from('kos_feed_posts').select('id,title,body,photos,emailed_count,created_at')
+      .eq('kennel_id',kid).eq('status','published').order('created_at',{ascending:false}).limit(100);
+    posts=(r.data||[]);
+  }catch(e){}
+  draw(posts);
+  // recipient count — non-blocking (dry run never posts or emails)
+  if(writable){
+    api('feed-post',{kennel_id:kid,body:'preview',dry_run:true}).then(function(res){
+      if(res.ok&&res.j&&typeof res.j.recipient_count==='number'){ recipN=res.j.recipient_count; draw(posts); }
+    });
+  }
+}
+
 /* ─── render dispatcher ────────────────────────────────────────── */
-var TITLES={'':'Dashboard',calendar:'Calendar',tasks:'Tasks',contacts:'CRM & Contacts',leads:'Leads & Sales',
+var TITLES={'':'Dashboard',calendar:'Calendar',tasks:'Tasks',contacts:'CRM & Contacts',leads:'Leads & Sales',updates:'Client Updates',
   dogs:'Dogs',breedings:'Breedings',litters:'Litters',puppies:'Puppies',health:'Health & Vaccines',
   money:'Finances',documents:'Documents',reports:'Reports',settings:'Settings',
   'breeding-tools':'Breeding Tools',program:'Breeding Program',admin:'White-label Admin'};
@@ -3061,6 +3195,7 @@ async function render(){
     if(r.view==='breedings'&&r.id)return await breedingView(r.id);
     if(r.view==='breeding-tools')return await breedingToolsView();
     if(r.view==='reports')return await reportsView();
+    if(r.view==='updates')return await updatesView();
     if(r.view==='program')return await programView();
     if(r.view==='settings')return await settingsView();
     if(r.view==='admin')return S.isAdmin?await adminView():go('');
