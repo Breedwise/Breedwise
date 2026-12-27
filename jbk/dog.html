@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Dog Profile — {brand}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,370;0,9..144,470;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html"><span class="wm" data-brand-logo>JBK</span></a>
+  <nav class="nav-links">
+    <a href="index.html">Home</a><a href="standard.html">Our Standard</a><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="apply.html" class="nav-cta">Apply</a>
+  </nav>
+  <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</header>
+
+<section class="profile-hero" id="hero">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="wrap">
+    <a href="dogs.html" class="link-u" style="border-color:var(--accent-2);display:inline-block;margin-bottom:24px">← All dogs</a>
+    <div class="eyebrow" id="p-role"></div>
+    <h1 id="p-name" style="margin-top:10px">…</h1>
+    <p id="p-reg" class="sub" style="color:#d9d1c4;margin-top:12px"></p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="max-width:920px">
+    <div id="p-dl" class="dl"></div>
+    <div id="p-body" class="mt-l"></div>
+    <div id="p-ped-wrap" class="mt-l" hidden>
+      <div class="eyebrow">Pedigree</div>
+      <h3 style="margin-top:10px">Lineage &amp; Coefficient of Inbreeding</h3>
+      <div id="p-coi" class="mt-s"></div>
+      <div id="p-ped" class="ped mt-m"></div>
+    </div>
+    <div class="mt-l center"><a href="apply.html" class="btn btn-gold">Inquire About This Line</a></div>
+  </div>
+</section>
+
+<footer class="ft"><div class="wrap">
+  <div class="ft-top">
+    <div class="ft-mission" data-brand-tagline>Built for your family. Bred to represent ours.</div>
+    <div class="ft-cols">
+      <div class="ft-col"><h4>Explore</h4><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="standard.html">Our Standard</a><a href="apply.html">Apply</a></div>
+      <div class="ft-col"><h4>Connect</h4><a data-brand-ig href="#" target="_blank" rel="noopener">Instagram</a><a href="apply.html">Contact</a></div>
+    </div>
+  </div>
+  <div class="ft-bottom"><div>© <span data-brand-name>Jungle Bully Family</span>. All rights reserved.</div><div>Built for your family. Bred to represent ours.</div></div>
+</div></footer>
+
+<script src="theme.js"></script>
+<script>
+function ageFrom(dob){ if(!dob) return ''; try{ const b=new Date(dob+'T00:00:00'), n=new Date();
+  let m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth()); if(n.getDate()<b.getDate())m--;
+  if(m<0)return''; const y=Math.floor(m/12), mo=m%12;
+  return (y?y+(y>1?' yrs':' yr'):'')+(y&&mo?' ':'')+(mo?mo+' mo':'')||'New'; }catch(e){return''} }
+
+// recursive pedigree → flat columns by generation
+function pedColumns(root, maxGen){
+  const cols=[]; for(let g=0; g<=maxGen; g++) cols.push([]);
+  (function walk(node,g){ if(!node||g>maxGen) return;
+    cols[g].push(node); walk(node.sire,g+1); walk(node.dam,g+1); })(root,0);
+  return cols;
+}
+function pedCount(node){ if(!node) return 0; return (node.sire?1:0)+(node.dam?1:0)+pedCount(node.sire)+pedCount(node.dam); }
+
+(async function(){
+  const id=KOSH.param.get('id');
+  if(!id){ document.getElementById('p-name').textContent='Dog not found'; return; }
+  let data;
+  try{ data=await KOSH.api('dog',{id}); }catch(e){ document.getElementById('p-name').textContent='This dog could not be found.'; return; }
+  const d=data.dog||{};
+  const nm=d.call_name||d.name;
+  document.title=nm+' — '+(BRAND.name||'JBK');
+  document.getElementById('p-name').textContent=nm;
+  document.getElementById('p-role').textContent=d.role||(d.sex==='Male'?'Sire':d.sex==='Female'?'Dam':'');
+  if(d.name && d.name!==nm) document.getElementById('p-reg').textContent=d.name+(d.registry?(' · '+d.registry+(d.registration?' '+d.registration:'')):'');
+  else if(d.registry) document.getElementById('p-reg').textContent=d.registry+(d.registration?' '+d.registration:'');
+  if(d.photo_url) document.getElementById('hero-bg').innerHTML='<img src="'+KOSH.esc(d.photo_url)+'" alt="'+KOSH.esc(nm)+'">';
+
+  // detail grid — only populated fields
+  const cells=[];
+  const add=(k,v)=>{ if(v) cells.push('<div class="cell"><div class="k">'+k+'</div><div class="v">'+KOSH.esc(v)+'</div></div>'); };
+  add('Sex',d.sex); add('Color',d.color);
+  add('Born',KOSH.fdate(d.dob)); add('Age',ageFrom(d.dob));
+  add('Weight',d.weight); add('Height',d.height);
+  add('Registry',d.registry?(d.registry+(d.registration?' · '+d.registration:'')):'');
+  document.getElementById('p-dl').innerHTML=cells.join('')||'';
+  if(!cells.length) document.getElementById('p-dl').style.display='none';
+
+  // written sections
+  let body='';
+  if(d.description) body+='<div class="trait"><div class="k">About '+KOSH.esc(nm)+'</div><div class="v" style="white-space:pre-line">'+KOSH.esc(d.description)+'</div></div>';
+  if(d.temperament) body+='<div class="trait"><div class="k">Temperament</div><div class="v" style="white-space:pre-line">'+KOSH.esc(d.temperament)+'</div></div>';
+  if(d.health) body+='<div class="trait"><div class="k">Health</div><div class="v" style="white-space:pre-line">'+KOSH.esc(d.health)+'</div></div>';
+  document.getElementById('p-body').innerHTML=body;
+
+  // pedigree (only if any ancestor is known)
+  const ped=data.pedigree;
+  if(ped && (ped.sire||ped.dam)){
+    document.getElementById('p-ped-wrap').hidden=false;
+    const coi=data.coi_percent, al=data.ancestor_loss||{};
+    document.getElementById('p-coi').innerHTML='<span class="coi"><b>'+(coi!=null?coi:'—')+'%</b> <span style="color:var(--muted)">coefficient of inbreeding</span></span>'+
+      (al.completeness!=null?'<span style="color:var(--muted);margin-left:20px">'+Math.round((al.completeness||0)*100)+'% of '+(al.generations||4)+'-gen pedigree documented</span>':'');
+    const cols=pedColumns(ped, 3);
+    document.getElementById('p-ped').innerHTML=cols.filter(c=>c.length).map(col=>'<div class="ped-col">'+
+      col.map(n=>'<div class="ped-node"><div class="nm">'+KOSH.esc(n.name||'Unknown')+'</div></div>').join('')+'</div>').join('');
+  }
+})();
+</script>
+</body></html>

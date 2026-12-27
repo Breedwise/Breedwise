@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Our Dogs — {brand}</title>
+<meta name="description" content="Meet the foundation of the Jungle Bully Family — our XL American Bully sires and dams, bred for health, temperament, structure and family.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,370;0,9..144,470;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html"><span class="wm" data-brand-logo>JBK</span></a>
+  <nav class="nav-links">
+    <a href="index.html">Home</a><a href="standard.html">Our Standard</a><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="apply.html" class="nav-cta">Apply</a>
+  </nav>
+  <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</header>
+
+<section class="hero" style="min-height:58svh">
+  <div class="hero-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Our Dogs</div>
+    <h1 class="reveal" style="margin-top:14px">The foundation of the&nbsp;jungle.</h1>
+    <p class="sub reveal">Each dog here earns their place — health-tested, temperament-proven, and chosen for what they bring to the next generation.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="filters" id="filters"></div>
+    <div id="dogs" class="grid g3"><div class="loading">Loading our dogs…</div></div>
+  </div>
+</section>
+
+<footer class="ft"><div class="wrap">
+  <div class="ft-top">
+    <div class="ft-mission" data-brand-tagline>Built for your family. Bred to represent ours.</div>
+    <div class="ft-cols">
+      <div class="ft-col"><h4>Explore</h4><a href="dogs.html">Our Dogs</a><a href="breedings.html">Breedings</a><a href="standard.html">Our Standard</a><a href="apply.html">Apply</a></div>
+      <div class="ft-col"><h4>Connect</h4><a data-brand-ig href="#" target="_blank" rel="noopener">Instagram</a><a href="apply.html">Contact</a></div>
+    </div>
+  </div>
+  <div class="ft-bottom"><div>© <span data-brand-name>Jungle Bully Family</span>. All rights reserved.</div><div>Built for your family. Bred to represent ours.</div></div>
+</div></footer>
+
+<script src="theme.js"></script>
+<script>
+(async function(){
+  let dogs=[];
+  try { const r=await KOSH.api('dogs'); dogs=r.dogs||[]; } catch(e){ document.getElementById('dogs').innerHTML='<p class="loading">Dogs unavailable right now.</p>'; return; }
+  if(!dogs.length){ document.getElementById('dogs').innerHTML='<p class="lede">Our dogs are being added — check back shortly.</p>'; return; }
+  const groups=[['all','All'],['Female','Females'],['Male','Males']];
+  const fbox=document.getElementById('filters');
+  fbox.innerHTML=groups.map((g,i)=>'<button class="chip'+(i===0?' on':'')+'" data-f="'+g[0]+'">'+g[1]+'</button>').join('');
+  const render=(f)=>{ const list=f==='all'?dogs:dogs.filter(d=>d.sex===f);
+    document.getElementById('dogs').innerHTML=list.length?list.map(dogCard).join(''):'<p class="lede">None in this group yet.</p>'; kosReveal(); };
+  fbox.addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b)return;
+    fbox.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); b.classList.add('on'); render(b.dataset.f); });
+  render('all');
+})();
+</script>
+</body></html>
