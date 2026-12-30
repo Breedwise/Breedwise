@@ -35,15 +35,35 @@
     });
   });
   var out = document.getElementById('dreamOut');
+  var dreamBtn = document.getElementById('dreamBtn');
   function renderDream(){
     if (!out) return;
     var c = picks.color || '—', t = picks.temperament || '—';
     out.innerHTML = 'Your ideal guardian: a <b>'+c+'</b> Cane Corso with a <b>'+t+'</b> temperament.';
-    // prefill the form selects
+    // carry the match to the Apply page (or prefill the form if it's on this page)
+    var q = [];
+    if (picks.color) q.push('color=' + encodeURIComponent(picks.color));
+    if (picks.temperament) q.push('temperament=' + encodeURIComponent(picks.temperament));
+    if (dreamBtn) dreamBtn.href = 'apply.html' + (q.length ? '?' + q.join('&') : '');
     var fc = document.getElementById('f-color'), ft = document.getElementById('f-temp');
     if (picks.color && fc) fc.value = picks.color;
     if (picks.temperament && ft) ft.value = picks.temperament;
   }
+
+  // ===== Apply page: prefill from URL params (?color=&temperament=&puppy=) =====
+  (function(){
+    var qs = new URLSearchParams(window.location.search);
+    var color = qs.get('color'), temp = qs.get('temperament'), puppy = qs.get('puppy');
+    var fc = document.getElementById('f-color'), ft = document.getElementById('f-temp'),
+        fp = document.getElementById('f-puppy'), banner = document.getElementById('inquiring'), fmsg = document.getElementById('f-msg');
+    if (color && fc) fc.value = color;
+    if (temp && ft) ft.value = temp;
+    if (puppy){
+      if (fp) fp.value = puppy;
+      if (banner){ banner.style.display = 'block'; banner.innerHTML = 'You\u2019re inquiring about <b>' + puppy.replace(/[<>]/g,'') + '</b> \u2014 from the Viking Litter.'; }
+      if (fmsg && !fmsg.value) fmsg.value = 'I\u2019m interested in ' + puppy.replace(/[<>]/g,'') + '. ';
+    }
+  })();
 
   // ===== inquiry form =====
   // Kennel OS public endpoint. Replace __KOS_KEY__ once the Guardians of Eden kennel is provisioned.
@@ -67,7 +87,9 @@
     if ((phone.match(/\d/g)||[]).length < 10){ show('err','Please enter a valid phone number.'); document.getElementById('f-phone').focus(); return; }
 
     var name = (first + ' ' + last).trim();
+    var puppy = val('f-puppy');
     var notes = [];
+    if (puppy) notes.push('Puppy: ' + puppy);
     if (color) notes.push('Color: ' + color);
     if (temp) notes.push('Temperament: ' + temp);
     var noteStr = notes.join(' · ');

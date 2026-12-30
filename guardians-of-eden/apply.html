@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply — Guardians of Eden | Request a Guardian Consultation</title>
+<meta name="description" content="Request a guardian consultation with Guardians of Eden — veteran-owned Cane Corso. Tell us about your family and we'll talk through availability, matching, and the path home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guardians.css?v=2">
+</head>
+<body>
+
+<div class="ribbon">Veteran-Owned &amp; Operated <span class="sep">◆</span> <b>Semper Fidelis</b> <span class="sep">◆</span> AKC Cane Corso</div>
+
+<header class="nav solid" id="nav">
+  <div class="wrap navin">
+    <a class="brand" href="index.html#top">
+      <svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M32 3 56 11v20c0 15-10 25-24 30C18 56 8 46 8 31V11L32 3Z" fill="#11161c" stroke="#c6a35a" stroke-width="1.6"/>
+        <path d="M32 9 50 15v16c0 11.5-7.6 19.4-18 23.4C23.6 50.4 16 42.5 16 31V15L32 9Z" fill="none" stroke="#8f7641" stroke-width="1"/>
+        <path d="M32 19l2.6 6.9L42 26l-5.4 4.8 1.9 7.2L32 34.3 25.5 38l1.9-7.2L22 26l7.4-.1L32 19Z" fill="#c6a35a"/>
+        <path d="M24 44c2.4 2 5 3 8 3s5.6-1 8-3" stroke="#c6a35a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="wm">GUARDIANS OF EDEN<small>CANE CORSO</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html#program">The Program</a>
+      <a href="puppies.html">Available</a>
+      <a href="index.html#litters">Litters</a>
+      <a href="index.html#bloodline">Bloodline</a>
+      <a href="index.html#process">Placement</a>
+      <a href="index.html#invest">Investment</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="puppies.html" class="btn ghost">Available Guardians</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<nav class="mnav" id="mnav">
+  <a href="index.html#program">The Program</a>
+  <a href="puppies.html">Available Guardians</a>
+  <a href="index.html#litters">Litters</a>
+  <a href="index.html#bloodline">Bloodline</a>
+  <a href="index.html#process">Placement</a>
+  <a href="index.html#invest">Investment</a>
+  <a href="index.html" class="btn">← Back to Home</a>
+</nav>
+
+<!-- sub hero -->
+<section class="subhero">
+  <div class="bg"><img src="assets/9.jpg" alt="Veteran owner with a blue Cane Corso"></div>
+  <div class="wrap inner">
+    <div class="crumb"><a href="index.html#top">Home</a> &nbsp;/&nbsp; Apply</div>
+    <h1>Request A <span class="gold">Guardian</span></h1>
+    <p class="sub">Tell us about your family and what you're looking for. We'll reach out to talk through availability, matching, and the path home — no obligation.</p>
+  </div>
+</section>
+
+<!-- inquire -->
+<section class="sec" id="inquire">
+  <div class="wrap inq">
+    <div>
+      <span class="kicker">Next Steps</span>
+      <h2 style="margin-top:16px">Start The Conversation</h2>
+      <p class="lead" style="margin-top:16px">Every Guardians of Eden placement begins with a conversation — not a checkout. We want to know your home and your life, so we can match you to the right dog.</p>
+      <ul class="pts">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> No obligation — a conversation first, always.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> We'll confirm current availability &amp; pricing.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Veteran-owned, lifetime support included.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Health guarantee &amp; welcome home kit with every guardian.</li>
+      </ul>
+      <div class="sig" style="margin-top:26px">Semper Fidelis — Guardians of Eden</div>
+    </div>
+    <form id="inqForm" novalidate>
+      <div class="msg" id="formMsg"></div>
+      <div class="inquiring" id="inquiring" style="display:none"></div>
+      <input type="hidden" id="f-puppy" name="puppy">
+      <div class="two">
+        <div class="fld"><label>First Name <span class="rq">*</span></label><input name="first" id="f-first" autocomplete="given-name" required></div>
+        <div class="fld"><label>Last Name</label><input name="last" id="f-last" autocomplete="family-name"></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label>Email <span class="rq">*</span></label><input type="email" name="email" id="f-email" autocomplete="email" required></div>
+        <div class="fld"><label>Phone <span class="rq">*</span></label><input type="tel" name="phone" id="f-phone" autocomplete="tel" required></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label>Color Preference</label>
+          <select name="color" id="f-color"><option value="">No preference</option><option>Black</option><option>Gray</option><option>Brindle</option></select></div>
+        <div class="fld"><label>Temperament</label>
+          <select name="temperament" id="f-temp"><option value="">No preference</option><option>Calm</option><option>Active</option><option>Both</option></select></div>
+      </div>
+      <div class="fld"><label>Tell Us About Your Family</label><textarea name="message" id="f-msg" placeholder="Your home, experience with dogs, and what you're hoping for in a guardian..."></textarea></div>
+      <button type="submit" class="btn gold" id="f-submit" style="width:100%;justify-content:center">Request Consultation <span class="ar">→</span></button>
+      <p class="form-note">We'll never share your information. Veteran-owned &amp; operated · Semper Fidelis.</p>
+    </form>
+  </div>
+</section>
+
+<!-- trust: what comes with a guardian -->
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">What Comes With A Guardian</span>
+      <h2>Home With Everything</h2>
+    </div>
+    <div class="incl">
+      <div class="inc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><h3>Vet Records</h3><p>Age-appropriate vaccinations, deworming &amp; health check.</p></div>
+      <div class="inc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg><h3>Welcome Home Kit</h3><p>Food, a comfort item &amp; everything for the first days.</p></div>
+      <div class="inc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg><h3>Health Guarantee</h3><p>A written guarantee backing your guardian's health.</p></div>
+      <div class="inc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg><h3>Lifetime Support</h3><p>Guidance for the life of your dog — we're always here.</p></div>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:34px">Prefer to see who's available first? <a href="puppies.html" style="color:var(--gold-br)">Meet the current litter →</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="index.html#top">
+          <svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 3 56 11v20c0 15-10 25-24 30C18 56 8 46 8 31V11L32 3Z" fill="#11161c" stroke="#c6a35a" stroke-width="1.6"/>
+            <path d="M32 19l2.6 6.9L42 26l-5.4 4.8 1.9 7.2L32 34.3 25.5 38l1.9-7.2L22 26l7.4-.1L32 19Z" fill="#c6a35a"/>
+          </svg>
+          <span class="wm">GUARDIANS OF EDEN<small>CANE CORSO</small></span>
+        </a>
+        <p>Veteran-owned Cane Corso. Where quality, temperament, health, service, and family come first. Purposefully bred, thoughtfully raised, carefully placed.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="index.html#program">The Program</a></li>
+          <li><a href="puppies.html">Available Guardians</a></li>
+          <li><a href="index.html#litters">The Litters</a></li>
+          <li><a href="index.html#bloodline">The Bloodline</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get Started</h4>
+        <ul>
+          <li><a href="index.html#process">Placement Process</a></li>
+          <li><a href="index.html#invest">The Investment</a></li>
+          <li><a href="apply.html">Request a Consultation</a></li>
+          <li><a href="puppies.html">Available Guardians</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="motto">SEMPER&nbsp;&nbsp;FIDELIS</div>
+    <div class="copy">
+      <span>© <span id="yr">2026</span> Guardians of Eden · All Rights Reserved</span>
+      <span>Veteran-Owned &amp; Operated</span>
+    </div>
+  </div>
+</footer>
+
+<script src="guardians.js?v=2"></script>
+</body>
+</html>
