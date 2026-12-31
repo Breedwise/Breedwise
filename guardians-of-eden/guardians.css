@@ -99,13 +99,15 @@ header.nav.solid{background:rgba(9,12,15,.95);border-bottom-color:var(--line)}
 /* ---- hero ---- */
 .hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden}
 .hero .bg{position:absolute;inset:0;z-index:0}
-.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:72% 28%}
 .hero .bg::after{content:"";position:absolute;inset:0;
   background:
     linear-gradient(100deg,rgba(8,10,13,.96) 8%,rgba(8,10,13,.72) 40%,rgba(8,10,13,.28) 70%,rgba(8,10,13,.55) 100%),
     linear-gradient(0deg,rgba(8,10,13,.9),rgba(8,10,13,0) 36%)}
-.hero .inner{position:relative;z-index:2;padding:120px 0}
-.hero h1{font-size:clamp(46px,8.2vw,108px);text-transform:uppercase;letter-spacing:.02em;margin:18px 0 0}
+.hero .inner{position:relative;z-index:2;padding-top:120px;padding-bottom:120px;width:100%}
+.hero .inner>*{max-width:min(560px,50%)}
+.hero .kicker{display:inline-flex;max-width:none;justify-content:flex-start}
+.hero h1{font-size:clamp(42px,6.2vw,84px);text-transform:uppercase;letter-spacing:.02em;margin:18px 0 0;line-height:.98;max-width:none}
 .hero h1 .gold{color:var(--gold-br)}
 .hero .pillars{font-family:"Oswald",sans-serif;text-transform:uppercase;
   letter-spacing:.22em;font-size:clamp(12px,1.5vw,15px);color:var(--bone);margin-top:22px;display:flex;flex-wrap:wrap;gap:0}
@@ -336,6 +338,7 @@ footer{background:#070a0c;border-top:1px solid var(--line);padding:64px 0 30px}
 @media(max-width:1180px){ .nav-links{display:none} .burger{display:block} }
 @media(max-width:900px){
   .nav-links{display:none}.burger{display:block}
+  .hero .inner>*{max-width:92%}
   .split,.split.rev,.invest,.inq{grid-template-columns:1fr}
   .split.rev .frame{order:-1}
   .cards3,.blood,.gallery{grid-template-columns:1fr}
